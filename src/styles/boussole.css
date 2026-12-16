@@ -201,15 +201,13 @@ dialog.dialogue::backdrop{background:rgb(0 0 0 / .45)}
 .mot:hover{text-decoration-style:solid}
 
 /* Niveaux : quatre onglets, deux par ligne sur téléphone */
-.niveaux .ui-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
-@media(min-width:640px){.niveaux .ui-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 /* Rejouer sur téléphone : le résultat reste visible pendant les réglages */
 .suivi{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--popover);box-shadow:var(--shadow-md);font-size:14px}
 @media(min-width:900px){.suivi{bottom:12px}}
 .carte-lien{display:flex;align-items:center;gap:12px;padding:16px;border:1px solid var(--border);border-radius:14px;text-decoration:none}
 .carte-lien:hover{background:var(--accent)}
-.carte-lien>span{flex:1;display:grid;gap:2px}
+.carte-lien>span:not(.pastille){flex:1;display:grid;gap:2px}
 .sources-lecon{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px}
 @media(min-width:1100px){.suivi{display:none}}
 .pile>.ui-tabs{justify-self:start}
@@ -240,12 +238,8 @@ dialog.dialogue::backdrop{background:rgb(0 0 0 / .45)}
 .info__bulle.ouverte{visibility:visible}
 
 /* Conseils et offres */
-.conseils{margin:0;padding:0;list-style:none;display:grid;gap:20px 40px}
-.conseils li{display:grid;gap:4px;align-content:start;max-width:60ch}
-.conseils p{margin:0}
 .liens{display:flex;flex-wrap:wrap;gap:4px 16px}
 .liens a{padding:3px 0}
-@media(min-width:900px){.conseils{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .offres{margin:0;border:1px solid var(--border);border-radius:14px}
 .offres>div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:14px 16px}
 .offres>div+div{border-top:1px solid var(--border)}
@@ -271,3 +265,67 @@ dialog.dialogue::backdrop{background:rgb(0 0 0 / .45)}
 .favori[aria-pressed=true] .icone{fill:var(--primary);stroke:var(--primary)}
 .jour .plus .puces{padding:8px 0}
 .curseurs{max-width:560px}
+
+/* Icônes, étapes et recommandations (spec 013) */
+.pastille{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;background:var(--primary-soft);color:var(--primary)}
+.pastille.ok{background:var(--success-soft);color:var(--success)}
+.rep .pastille{background:var(--background)}
+.avec-icone{display:flex;align-items:center;gap:8px}
+.avec-icone .icone{color:var(--primary)}
+td .avec-icone,th .avec-icone{display:inline-flex}
+th .avec-icone .icone{width:16px;height:16px}
+.entre{justify-content:space-between;flex-wrap:nowrap}
+.entre>.num{white-space:nowrap}
+.vues .ui-tabs{display:flex;width:100%}
+.vues .ui-tabs__trigger{flex:1 1 auto;white-space:normal;padding-inline:6px}
+.niveaux{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.profils{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.profil{display:grid;justify-items:center;gap:8px;padding:14px 6px;border:1px solid var(--input);border-radius:14px;background:none;color:inherit;font:400 14px var(--font-sans);cursor:pointer}
+.profil b{font-weight:500}
+.profil:hover{background:var(--accent)}
+.profil[aria-pressed=true]{border-color:var(--primary);background:var(--primary-soft);box-shadow:inset 0 0 0 1px var(--primary)}
+.profil[aria-pressed=true] .pastille{background:var(--primary);color:var(--primary-foreground)}
+.etape h2{display:flex;align-items:center;gap:10px}
+.rond{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--primary);color:var(--primary-foreground);font-size:15px;font-weight:600}
+.secours .ui-input{max-width:220px;background:var(--background)}
+.reco{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.reco li{display:flex;gap:12px;align-items:flex-start}
+.reco .corps{flex:1;min-width:0;display:grid;gap:5px}
+.reco b{font-weight:500}
+.reco b.num{font-weight:600}
+.plage{position:relative;height:10px;border-radius:5px;background:var(--secondary);overflow:hidden}
+.plage i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--primary)}
+.reco .nul .pastille{background:var(--secondary);color:var(--muted-foreground)}
+.conseil>summary{display:flex;align-items:center;gap:12px;list-style:none;padding:12px 16px;font-size:16px;min-height:62px}
+.conseil>summary::-webkit-details-marker{display:none}
+.conseil>summary>span:nth-child(2){flex:1}
+.conseil>summary>.icone{transition:transform .15s}
+.conseil[open]>summary>.icone{transform:rotate(90deg)}
+.conseil>summary:focus-visible{outline-offset:-3px}
+.dedans{display:grid;gap:6px;padding:0 16px 16px 66px;max-width:70ch}
+.dedans p{margin:0}
+.cochable{display:flex;align-items:flex-start}
+.cochable>label{display:grid;place-items:center;width:48px;height:62px;flex:none;cursor:pointer}
+.cochable>label input{width:22px;height:22px;margin:0;accent-color:var(--primary)}
+.cochable .conseil{flex:1;min-width:0}
+.cochable .conseil>summary{padding-left:0}
+.cochable .dedans{padding-left:0}
+.suite{display:flex;align-items:center;gap:14px;text-decoration:none}
+.suite .corps{flex:1;min-width:0;display:grid}
+.suite:hover{box-shadow:inset 0 0 0 1px var(--primary)}
+.fete{display:flex;align-items:center;gap:14px}
+.questions:focus{outline:none}
+.points{display:flex;gap:6px}
+.points i{width:10px;height:10px;border-radius:50%;background:var(--secondary);box-shadow:inset 0 0 0 1px var(--input)}
+.points i.ici{background:var(--primary)}
+.points i.ok{background:var(--success)}
+.part label{display:flex;align-items:center;gap:8px}
+.part label .icone{width:18px;height:18px;color:var(--primary)}
+.puce .icone{width:16px;height:16px}
+@media(prefers-reduced-motion:no-preference){
+  .fete .pastille{animation:pose .4s ease-out}
+  @keyframes pose{from{transform:scale(.4) rotate(-20deg)}60%{transform:scale(1.15)}to{transform:none}}
+}
+@media(min-width:640px){.niveaux{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:900px){.reco{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 40px}}
+@media(max-width:359px){.jour .pastille{display:none}}

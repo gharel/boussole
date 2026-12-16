@@ -8,14 +8,18 @@ test('première ouverture, leçon faite, progression gardée', async ({ page }) 
   await page.getByLabel('plus de choses').check();
   await expect(page.getByText('Non, pas tout à fait.')).toBeVisible();
   await page.getByLabel('moins de choses').check();
+  await page.getByRole('button', { name: 'Question suivante' }).click();
+  await expect(page.getByRole('heading', { name: 'Question 2 sur 3' })).toBeVisible();
   await page.getByLabel('Les prix montent').check();
-  await expect(page.getByText('2 sur 3.')).toBeVisible();
+  await page.getByRole('button', { name: 'Question suivante' }).click();
   await page.getByLabel('Vous pouvez acheter moins').check();
   await expect(page.getByText('Bravo, la leçon est faite.')).toBeVisible();
   await page.reload();
   await page.goto('./#apprendre');
   await expect(page.getByText('1 sur 6 faites')).toBeVisible();
   await expect(page.getByText('Bienvenue dans Boussole')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /^À suivre/ })).toContainText('Lire une courbe');
+  await expect(page.getByRole('heading', { name: 'La question du jour' })).toBeVisible();
 });
 
 test('leçon des chandeliers : cinq étapes, puis lecture au clavier', async ({ page }) => {
@@ -73,8 +77,11 @@ test('cours du jour : prix, rafraîchissement, coupure, panne', async ({ page, c
   await aller(page, '#reglages');
   await page.getByLabel('Cours du jour en direct').uncheck();
   await aller(page, '#marches');
-  await expect(page.getByText(/Le direct est coupé/)).toHaveCount(2);
+  await expect(page.getByText(/Le direct est coupé/)).toBeVisible();
+  await page.getByRole('button', { name: 'Actions et ETF' }).click();
+  await expect(page.getByText(/ces cours ne sont pas affichés/)).toBeVisible();
   await expect(page.locator('.cadre-tv')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Aujourd’hui' }).click();
   await expect(page.getByRole('button', { name: 'Actualiser' })).toHaveCount(0);
   await page.clock.fastForward('10:00');
   expect(appels).toBe(4);
@@ -139,6 +146,7 @@ test('hors ligne : l’appli et les derniers cours restent là', async ({ page, 
   await expect.poll(() => page.evaluate(async () => (await (await caches.open('boussole-cours')).keys()).length)).toBe(5);
   await context.setOffline(true);
   await page.reload();
+  await page.getByRole('button', { name: 'Sur plusieurs années' }).click();
   await expect(page.getByText(/Dernier mois/)).toBeVisible();
   await aller(page, '#lecon/or');
   await expect(page.locator('h1')).toHaveText('L’or');
@@ -227,6 +235,7 @@ test('rejouer : virgule acceptée, saisie illisible signalée', async ({ page })
 
 test('pire et meilleur moment : dates au survol, au clavier ; conseils et offres', async ({ page }) => {
   await ouvrir(page, '#marches');
+  await page.getByRole('button', { name: 'Sur plusieurs années' }).click();
   const pire = page.getByRole('button', { name: /Au pire moment/ }).first();
   const meilleur = page.getByRole('button', { name: /Au meilleur moment/ }).first();
   const bulle = page.locator('.info__bulle.ouverte');
@@ -240,8 +249,7 @@ test('pire et meilleur moment : dates au survol, au clavier ; conseils et offres
   await expect(bulle).toBeInViewport({ ratio: 1 });
   await page.keyboard.press('Escape');
   await expect(bulle).toHaveCount(0);
-  await aller(page, '#apprendre');
-  await page.getByRole('link', { name: /^Conseils/ }).click();
+  await page.getByRole('link', { name: 'Conseils', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Bien diversifier' })).toBeVisible();
   await page.getByRole('link', { name: /quatre offres gratuites/ }).click();
   await expect(page.getByRole('heading', { name: 'Robo-advisor', exact: true })).toBeVisible();
@@ -274,4 +282,24 @@ test('favoris en premier, répartition, tarifs anciens', async ({ page }) => {
   await aller(page, '#conseils');
   await aller(page, '#offres');
   await expect(page.getByText(/plus\sde\strois\smois/)).toBeVisible();
+});
+
+test('conseils : argent de secours, répartition recommandée, points cochés', async ({ page }) => {
+  await ouvrir(page, '#conseils');
+  await page.getByLabel(/Vos dépenses par mois/).fill('1500');
+  await expect(page.getByText(/4\s500\s€\sà\s9\s000\s€/)).toBeVisible();
+  const profil = page.getByRole('group', { name: 'Profil' });
+  await expect(profil.getByRole('button', { name: 'Équilibré' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.reco li')).toHaveCount(6);
+  await expect(page.locator('.reco li').first()).toContainText(/30\sà\s60\s%/);
+  await profil.getByRole('button', { name: 'Prudent' }).click();
+  await expect(page.locator('.reco li').first()).toContainText(/0\sà\s20\s%/);
+  await page.getByLabel(/Vérifié\s: Regardez vos dettes/).check();
+  await expect(page.getByText(/1\ssur\s10\svérifiés/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/1\ssur\s10\svérifiés/)).toBeVisible();
+  await profil.getByRole('button', { name: 'Dynamique' }).click();
+  await page.getByRole('link', { name: 'Essayer ce partage' }).click();
+  await expect(page.getByLabel('Actions États-Unis')).toHaveValue('70');
+  await expect(page.getByRole('row', { name: /Votre partage/ })).toBeVisible();
 });

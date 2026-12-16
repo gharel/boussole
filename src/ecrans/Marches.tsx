@@ -1,9 +1,10 @@
+import { signal } from '@preact/signals';
 import { useState } from 'preact/hooks';
 import { ActionsEtf } from '../app/ActionsEtf';
 import { Affichage, Choix, Choisir, Lire, Mesures, Pied, Reglages, Retour, SiJeGarde } from '../app/composants';
 import { actualiserDirect, cotes, suivi } from '../app/direct';
 import { changer, cours, derniers, etat, jours } from '../app/etat';
-import { Icone } from '../app/icones';
+import { Icone, Pastille } from '../app/icones';
 import { Infobulle } from '../app/Infobulle';
 import { MOTS, Phrase } from '../app/Mots';
 import { Sens, Variation } from '../app/Sens';
@@ -13,11 +14,10 @@ import { prixDirect } from '../domaine/direct.ts';
 import { dateJour, DEVISE, heure, nombre, nomMois, pourcent, somme, sommeAxe } from '../domaine/format.ts';
 import { reperer } from '../domaine/mots.ts';
 import { DEVISES, PERIODES, type ClePlacement, type Devise } from '../domaine/types.ts';
-import { couleur, FAMILLES, PLACEMENT } from '../donnees/placements.ts';
+import { couleur, FAMILLES, ICONE_FAMILLE, PLACEMENT } from '../donnees/placements.ts';
 import { REPERES } from '../donnees/reperes.ts';
 import { Chandeliers } from '../graphiques/Chandeliers';
 import { Courbe } from '../graphiques/Courbe';
-import { LienConseils } from './Conseils';
 
 /** Une monnaie ne se lit pas dans elle-même : le dollar passe en euros, l’euro en dollars (le XPF le suit). */
 const devisePour = (k: ClePlacement, d: Devise): Devise => (k === 'eu' ? 'usd' : k === 'dol' && d === 'usd' ? 'eur' : d);
@@ -79,6 +79,7 @@ function Aujourdhui({ c }: { c: Cours }) {
     return (
       <li key={k}>
         <a href={`#fiche/${k}`}>
+          <Pastille nom={ICONE_FAMILLE[p.famille]} />
           <span class="corps">
             <b>{p.nom}</b>
             <span class="att pt">{taux ? 'Taux par an, sur 10 ans' : `${k === 'or' || k === 'ag' ? 'l’once, ' : ''}soit ${autresPrix(k, prix.trois, d)}`}</span>
@@ -161,19 +162,39 @@ const finale = (c: Cours, k: ClePlacement, d: Devise, total: number): Trois => {
   return c.troisDevises((DEVISE[d].base * (1 + total)) / c.taux(d, fin), fin);
 };
 
+const VUES = [
+  { id: 'jour', nom: 'Aujourd’hui' },
+  { id: 'actions', nom: 'Actions et ETF' },
+  { id: 'annees', nom: 'Sur plusieurs années' },
+] as const;
+/** Gardée pendant la visite : revenir d’une fiche rouvre la même vue. */
+const vue = signal<(typeof VUES)[number]['id']>('jour');
+
 export function Marches() {
   const c = cours.value;
   if (!c) return null;
-  const { periode, reel, devise: choisie } = etat.value;
-  const fin = c.fin;
   return (
     <>
       <div class="tete">
         <h1 tabIndex={-1}>Marchés</h1>
-        <p class="att">Les prix du jour, puis ce qu’ils ont donné sur plusieurs années.</p>
+        <p class="att">Les prix du jour, et ce qu’ils ont donné sur plusieurs années.</p>
       </div>
-      <Aujourdhui c={c} />
-      <ActionsEtf />
+      <div class="vues">
+        <Choix nom="Vue" options={VUES} valeur={vue.value} onChange={(v) => (vue.value = v)} />
+      </div>
+      {vue.value === 'jour' && <Aujourdhui c={c} />}
+      {vue.value === 'actions' && <ActionsEtf />}
+      {vue.value === 'annees' && <PlusieursAnnees c={c} />}
+      <Pied />
+    </>
+  );
+}
+
+function PlusieursAnnees({ c }: { c: Cours }) {
+  const { periode, reel, devise: choisie } = etat.value;
+  const fin = c.fin;
+  return (
+    <>
       <div class="tete">
         <h2>Sur plusieurs années</h2>
         <p class="att">Le gain sur la période, puis ce que devenaient {somme(DEVISE[choisie].base, choisie)} au pire et au meilleur moment. Touchez un moment pour voir ses dates. Dernier mois : {c.date(fin)}.</p>
@@ -188,7 +209,10 @@ export function Marches() {
           if (!cles.length) return null;
           return (
             <section class="pile" key={f}>
-              <h3>{f}</h3>
+              <h3 class="avec-icone">
+                <Icone nom={ICONE_FAMILLE[f]} />
+                {f}
+              </h3>
               <ul class="liste">
                 {cles.map((k) => {
                   const p = PLACEMENT[k];
@@ -240,8 +264,6 @@ export function Marches() {
           );
         })}
       </div>
-      <LienConseils />
-      <Pied />
     </>
   );
 }

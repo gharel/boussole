@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.8.0 (17 décembre 2026)
+
+- Conseils dans la barre, en trois étapes : argent de secours, répartition recommandée par profil, points à cocher (spec 013).
+- Répartition recommandée : actions ou ETF, obligations, épargne, or, crypto et devises, avec fourchettes, exemple, pire baisse passée et sources.
+- Une icône par sorte de placement, leçon, niveau et conseil.
+- Marchés en trois vues au lieu d’une longue page. Leçons : une question à la fois.
+- Apprendre : carte « À suivre », question du jour, trophée par niveau terminé. Le Lexique s’ouvre depuis Apprendre.
+
 ## 0.7.0 (17 décembre 2026)
 
 - Favoris : vos valeurs en premier dans « Aujourd’hui » (spec 012).

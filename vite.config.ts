@@ -27,7 +27,7 @@ export default defineConfig(({ command, isPreview }) => ({
           { name: 'Marchés', url: './#marches' },
           { name: 'Comparer', url: './#comparer' },
           { name: 'Rejouer', url: './#rejouer' },
-          { name: 'Lexique', url: './#lexique' },
+          { name: 'Conseils', url: './#conseils' },
         ],
       },
       workbox: {

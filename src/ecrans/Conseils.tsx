@@ -1,7 +1,7 @@
 // Conseils généraux et comparatif des offres gratuites (spec 010).
 import { Pied, Retour } from '../app/composants';
-import { cours } from '../app/etat';
-import { Icone } from '../app/icones';
+import { changer, cours, etat } from '../app/etat';
+import { Icone, Pastille } from '../app/icones';
 import { Variation } from '../app/Sens';
 import type { Cours } from '../domaine/cours.ts';
 import { somme } from '../domaine/format.ts';
@@ -9,15 +9,17 @@ import type { ClePlacement } from '../domaine/types.ts';
 import { A_NE_PAS_MANQUER, DIVERSIFIER, type Conseil } from '../donnees/conseils.ts';
 import { LECON } from '../donnees/lecons';
 import { allerRetour, COUTS, CRITERES, LU_LE, OFFRES, ORIGINE, SOURCES_OFFRES, tarifsAnciens } from '../donnees/offres.ts';
-import { PLACEMENT } from '../donnees/placements.ts';
+import { ICONE_FAMILLE, PLACEMENT } from '../donnees/placements.ts';
+import { Recommandee, Secours } from './Recommandations';
 import { LienRepartition } from './Repartition';
 
 export function LienConseils() {
   return (
     <a class="carte-lien" href="#conseils">
+      <Pastille nom="idee" />
       <span>
-        <b>Conseils</b>
-        <span class="att pt">Bien diversifier, et les points à ne pas manquer avant de placer.</span>
+        <b>Comment répartir son argent</b>
+        <span class="att pt">Argent de secours, répartition recommandée, points à vérifier.</span>
       </span>
       <Icone nom="droite" />
     </a>
@@ -27,6 +29,7 @@ export function LienConseils() {
 export function LienOffres() {
   return (
     <a class="carte-lien" href="#offres">
+      <Pastille nom="portefeuille" />
       <span>
         <b>Comparer quatre offres gratuites</b>
         <span class="att pt">Bitstack, Deblock, N26 et Revolut : frais d’entrée, de sortie, de gestion et robo-advisor.{tarifsAnciens() && ` Tarifs lus le ${LU_LE}, à vérifier.`}</span>
@@ -36,26 +39,59 @@ export function LienOffres() {
   );
 }
 
-function Liste({ conseils }: { conseils: Conseil[] }) {
+function Detail({ x }: { x: Conseil }) {
   return (
-    <ol class="conseils">
-      {conseils.map((x) => (
-        <li key={x.titre}>
-          <h3>{x.titre}</h3>
-          <p>{x.texte.join(' ')}</p>
-          {(x.source || x.lecon) && (
-            <p class="pt liens">
-              {x.lecon && <a href={`#lecon/${x.lecon}`}>Leçon : {LECON.get(x.lecon)?.titre}</a>}
-              {x.source && (
-                <a href={x.source.url} rel="noopener">
-                  {x.source.nom}
-                </a>
-              )}
-            </p>
-          )}
-        </li>
-      ))}
-    </ol>
+    <details class="plus conseil">
+      <summary>
+        <Pastille nom={x.icone} />
+        <span>{x.titre}</span>
+        <Icone nom="droite" />
+      </summary>
+      <div class="dedans">
+        <p>{x.texte.join(' ')}</p>
+        {(x.source || x.lecon) && (
+          <p class="pt liens">
+            {x.lecon && <a href={`#lecon/${x.lecon}`}>Leçon : {LECON.get(x.lecon)?.titre}</a>}
+            {x.source && (
+              <a href={x.source.url} rel="noopener">
+                {x.source.nom}
+              </a>
+            )}
+          </p>
+        )}
+      </div>
+    </details>
+  );
+}
+
+/** Les points à cocher avant de placer : gardés sur l’appareil. */
+function AVerifier() {
+  const { verifies } = etat.value;
+  const n = A_NE_PAS_MANQUER.filter((x) => verifies.includes(x.icone)).length;
+  const total = A_NE_PAS_MANQUER.length;
+  return (
+    <section class="pile etape">
+      <h2>
+        <span class="rond">3</span>Vérifiez avant de placer
+      </h2>
+      <div class="avance">
+        <progress max={total} value={n} aria-label="Points vérifiés" />
+        <span class="pt" role="status">
+          {n === total ? 'Tout est vérifié.' : `${n} sur ${total} vérifiés`}
+        </span>
+      </div>
+      <ul class="liste conseils-liste">
+        {A_NE_PAS_MANQUER.map((x) => (
+          <li key={x.icone} class="cochable">
+            <label>
+              <input type="checkbox" checked={verifies.includes(x.icone)} onChange={(e) => changer({ verifies: e.currentTarget.checked ? [...verifies, x.icone] : verifies.filter((v) => v !== x.icone) })} />
+              <span class="cache">Vérifié : {x.titre}</span>
+            </label>
+            <Detail x={x} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -75,8 +111,8 @@ function PendantLaBaisse({ c }: { c: Cours }) {
   // L’euro ne bouge pas dans un tableau en euros.
   const lignes = c.placements.filter((k) => k !== 'eu').map((k) => ({ k, crise: variation(c, k, de, a), an22: variation(c, k, d22, f22) })).filter((l) => l.crise !== null);
   return (
-    <section class="pile">
-      <h2>Quand les actions baissent, que font les autres ?</h2>
+    <details class="plus">
+      <summary>Quand les actions baissent, que font les autres ?</summary>
       <p>Deux périodes difficiles, en euros. La première est la pire baisse des actions américaines sur 20 ans.</p>
       <div class="tab" tabIndex={0} role="region" aria-label="Les placements pendant deux périodes difficiles">
         <table>
@@ -92,7 +128,12 @@ function PendantLaBaisse({ c }: { c: Cours }) {
           <tbody>
             {lignes.map((l) => (
               <tr key={l.k}>
-                <th scope="row">{PLACEMENT[l.k].nom}</th>
+                <th scope="row">
+                  <span class="avec-icone">
+                    <Icone nom={ICONE_FAMILLE[PLACEMENT[l.k].famille]} />
+                    {PLACEMENT[l.k].nom}
+                  </span>
+                </th>
                 <td>
                   <Variation x={l.crise} d={0} />
                 </td>
@@ -105,7 +146,7 @@ function PendantLaBaisse({ c }: { c: Cours }) {
         </table>
       </div>
       <p class="att pt">En 2022, des actions et des obligations ont baissé ensemble. Partager réduit le risque, sans le supprimer. Moyennes mensuelles, avant frais et impôts.</p>
-    </section>
+    </details>
   );
 }
 
@@ -114,21 +155,26 @@ export function Conseils() {
   if (!c) return null;
   return (
     <>
-      <Retour href="#apprendre">Apprendre</Retour>
       <div class="tete">
         <h1 tabIndex={-1}>Conseils</h1>
-        <p class="att">Des conseils généraux, tirés surtout de sites publics. Ils ne remplacent pas un avis sur votre situation.</p>
+        <p class="att">Trois étapes avant de placer. Ce sont des repères généraux, pas un avis sur votre situation.</p>
       </div>
+      <Secours />
+      <Recommandee c={c} />
+      <AVerifier />
       <section class="pile">
         <h2>Bien diversifier</h2>
-        <Liste conseils={DIVERSIFIER} />
+        <p>Cinq façons de ne pas tout mettre au même endroit.</p>
+        <ul class="liste conseils-liste">
+          {DIVERSIFIER.map((x) => (
+            <li key={x.icone}>
+              <Detail x={x} />
+            </li>
+          ))}
+        </ul>
+        <PendantLaBaisse c={c} />
       </section>
       <LienRepartition />
-      <PendantLaBaisse c={c} />
-      <section class="pile">
-        <h2>À ne pas manquer</h2>
-        <Liste conseils={A_NE_PAS_MANQUER} />
-      </section>
       <LienOffres />
       <Pied />
     </>

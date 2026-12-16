@@ -88,3 +88,22 @@ Les liens sont dans `src/donnees/offres.ts`.
 | Deblock | site officiel sans tarif lisible ; deux fiches rémunérées | Change gratuit jusqu’à 500 ou 1 000 € par mois, rendement du compte gratuit : non affichés |
 | N26 | site officiel | Ordre à 0,90 €, mais « aucun frais de transaction » sur la page du PEA |
 | Revolut | site officiel refusé (403) ; quatre sites indépendants | Ordre gratuit mensuel : 1 selon MoneyVox, 0 selon cinq autres. Robo-advisor : minimum de 10 ou 100 €. Cryptos : 1,49 %, ou 1,5 et 2,5 % |
+
+## Répartition recommandée (pages lues le 17 décembre 2026)
+
+Aucune norme officielle. Les guides ne s’accordent pas ; plusieurs vendent des placements. Boussole en tire des fourchettes arrondies (`src/donnees/profils.ts`).
+
+| Source | Prudent | Équilibré | Dynamique |
+|---|---|---|---|
+| Arrêté du 1er juillet 2024, part peu risquée minimale (horizon de plus de 10 ans) | 50 % (30) | 30 % (20) | 20 % (10) |
+| finref.fr, actions | 0 à 20 % | 30 à 60 % | 60 à 100 % |
+| finref.fr, obligations et fonds euros | 60 à 80 % | 30 à 50 % | 0 à 20 % |
+| finref.fr, liquidités | 10 à 30 % | 5 à 10 % | 0 à 5 % |
+| signal-alpha.fr, actions (tableau lu par résumé) | 10 % | 35 % | 60 % |
+| l-investisseur-long-terme.fr, actions | 10 % | 30 % | 50 % |
+| conseilinvestissement.fr, actions | 20 % | 45 % | 65 % |
+
+- Or : 5 à 10 % chez signal-alpha.fr et conseilinvestissement.fr. Devises : aucune part dans les sources lues.
+- Bitcoin : BlackRock, 1 à 2 %, plafond de 2 % (texte destiné aux professionnels, gérant d’un fonds bitcoin). D’autres maisons vont jusqu’à 4 ou 5 % ; Boussole garde la limite la plus basse.
+- Arrêté : Légifrance refuse la lecture automatique. Texte lu sur veilleenvers.marielavie.com, seuils identiques dans la lettre de Hogan Lovells du 20 septembre 2024.
+- Icônes : Lucide 0.460, licence ISC.

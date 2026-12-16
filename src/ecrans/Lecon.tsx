@@ -1,6 +1,7 @@
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { Lire, Pied, Retour } from '../app/composants';
 import { changer, cours, etat } from '../app/etat';
+import { Icone, Pastille } from '../app/icones';
 import { MOTS, Phrase } from '../app/Mots';
 import { bougiesMois } from '../domaine/bougies.ts';
 import { rebaser, type Cours } from '../domaine/cours.ts';
@@ -84,7 +85,7 @@ function ChangerLeTaux() {
   );
 }
 
-function UneQuestion({ q, nom, onReponse }: { q: Question; nom: string; onReponse: (juste: boolean) => void }) {
+export function UneQuestion({ q, nom, onReponse }: { q: Question; nom: string; onReponse: (juste: boolean) => void }) {
   const [rep, setRep] = useState<number | null>(null);
   // Ordre tiré à l’ouverture : la place d’une réponse ne dit rien.
   const [ordre] = useState(() => melanger(q.reponses.map((t, i) => ({ t, i }))));
@@ -124,7 +125,9 @@ function UneQuestion({ q, nom, onReponse }: { q: Question; nom: string; onRepons
 function Deviner({ d, rep, onRep }: { d: Devinette; rep: number | null; onRep: (i: number) => void }) {
   return (
     <section class="phrases rep" aria-labelledby="deviner">
-      <h2 id="deviner">À votre avis ?</h2>
+      <h2 id="deviner" class="avec-icone">
+        <Icone nom="question" />À votre avis ?
+      </h2>
       <p>{d.texte}</p>
       <div class="rang">
         {d.reponses.map((t, i) => (
@@ -182,7 +185,10 @@ function ADefier({ c, d, titre = 'Trouvez sur le graphique', lecture, ouvert = f
   );
 }
 
+/** Une question à la fois ; les trois bonnes réponses font la leçon. */
 function Questions({ lecon }: { lecon: Lecon }) {
+  const [vue, setVue] = useState(0);
+  const bloc = useRef<HTMLElement>(null);
   const [justes, setJustes] = useState([false, false, false]);
   const faite = etat.value.faites.includes(lecon.id);
   const repondre = (i: number, juste: boolean) => {
@@ -192,12 +198,42 @@ function Questions({ lecon }: { lecon: Lecon }) {
   };
   const bonnes = justes.filter(Boolean).length;
   return (
-    <section class="pile questions">
-      <h2>Questions</h2>
+    <section class="pile questions" ref={bloc} tabIndex={-1}>
+      <div class="rang entre">
+        <h2>Question {vue + 1} sur 3</h2>
+        <span class="points" aria-hidden="true">
+          {justes.map((j, i) => (
+            <i key={i} class={j ? 'ok' : i === vue ? 'ici' : ''} />
+          ))}
+        </span>
+      </div>
       {lecon.questions.map((q, i) => (
-        <UneQuestion key={q.texte} q={q} nom={`q${i}`} onReponse={(j) => repondre(i, j)} />
+        <div key={q.texte} hidden={i !== vue}>
+          <UneQuestion q={q} nom={`q${i}`} onReponse={(j) => repondre(i, j)} />
+        </div>
       ))}
-      <p role="status">{bonnes === 3 ? <b>Bravo, la leçon est faite.</b> : bonnes > 0 ? `${bonnes} sur 3.` : faite ? 'Vous avez déjà fait cette leçon.' : ''}</p>
+      {justes[vue] && vue < 2 && (
+        <button
+          type="button"
+          class="ui-btn auto"
+          onClick={() => {
+            setVue(vue + 1);
+            bloc.current?.focus();
+          }}
+        >
+          Question suivante
+        </button>
+      )}
+      <div role="status">
+        {bonnes === 3 ? (
+          <p class="rep fete">
+            <Pastille nom="trophee" />
+            <b>Bravo, la leçon est faite.</b>
+          </p>
+        ) : faite && bonnes === 0 ? (
+          <p class="att pt">Vous avez déjà fait cette leçon.</p>
+        ) : null}
+      </div>
     </section>
   );
 }
@@ -281,7 +317,9 @@ export function EcranLecon({ id }: { id: string }) {
         {!montre && graphique}
         {!a?.defi?.remplace && defi}
         <section class="phrases">
-          <h2>À retenir</h2>
+          <h2 class="avec-icone">
+            <Icone nom="idee" />À retenir
+          </h2>
           <ul>
             {phrases(savoir.length + exemple.length, retenir.length).map((x, i) => (
               <li key={i}>{x}</li>

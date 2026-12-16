@@ -26,6 +26,8 @@ export interface Etat {
   favoris: ClePlacement[];
   /** Partage fictif de « Ma répartition ». */
   repartition: Parts;
+  /** Points cochés dans Conseils (spec 013). */
+  verifies: string[];
 }
 
 export const ETAT_INITIAL: Etat = {
@@ -43,9 +45,12 @@ export const ETAT_INITIAL: Etat = {
   scenarios: [],
   favoris: [],
   repartition: SCENARIO_INITIAL.parts,
+  verifies: [],
 };
 
 const parmi = <T>(liste: readonly T[], v: unknown, defaut: T): T => (liste.includes(v as T) ? (v as T) : defaut);
+
+const lireNoms = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && x.length < 40))].slice(0, 100) : []);
 
 function lireParts(brut: unknown): Parts {
   const p = (typeof brut === 'object' && brut !== null ? brut : {}) as Record<string, unknown>;
@@ -83,7 +88,7 @@ export function lireEtat(brut: unknown): Etat {
     graphique: parmi(['courbe', 'chandeliers'] as const, b['graphique'], d.graphique),
     niveau: parmi(NIVEAUX_LECONS, b['niveau'], d.niveau),
     comparaison: comparaison.length >= 2 ? comparaison : d.comparaison,
-    faites: Array.isArray(b['faites']) ? [...new Set(b['faites'].filter((x): x is string => typeof x === 'string' && x.length < 40))].slice(0, 100) : [],
+    faites: lireNoms(b['faites']),
     accueilVu: b['accueilVu'] === true,
     direct: b['direct'] !== false,
     scenario: lireScenario(b['scenario']) ?? d.scenario,
@@ -96,6 +101,7 @@ export function lireEtat(brut: unknown): Etat {
       : [],
     favoris: Array.isArray(b['favoris']) ? PLACEMENTS.filter((k) => (b['favoris'] as unknown[]).includes(k)) : [],
     repartition: typeof b['repartition'] === 'object' && b['repartition'] !== null ? lireParts(b['repartition']) : d.repartition,
+    verifies: lireNoms(b['verifies']),
   };
 }
 

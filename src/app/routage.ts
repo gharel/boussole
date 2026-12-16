@@ -16,12 +16,12 @@ export type Route =
 export const ONGLETS = [
   { id: 'apprendre', nom: 'Apprendre', icone: 'livre' },
   { id: 'marches', nom: 'Marchés', icone: 'courbe' },
+  { id: 'conseils', nom: 'Conseils', icone: 'idee' },
   { id: 'comparer', nom: 'Comparer', icone: 'barres' },
   { id: 'rejouer', nom: 'Rejouer', icone: 'rejouer' },
-  { id: 'lexique', nom: 'Lexique', icone: 'lexique' },
 ] as const;
 
-export const ongletDe = (r: Route): string => ({ lecon: 'apprendre', conseils: 'apprendre', offres: 'apprendre', repartition: 'apprendre', fiche: 'marches', sources: 'reglages', aveugle: 'rejouer' })[r.ecran as string] ?? r.ecran;
+export const ongletDe = (r: Route): string => ({ lecon: 'apprendre', lexique: 'apprendre', offres: 'conseils', repartition: 'conseils', fiche: 'marches', sources: 'reglages', aveugle: 'rejouer' })[r.ecran as string] ?? r.ecran;
 
 export const ancreComparaison = (c: Comparaison): string => `#comparer/${c.cles.join('-')}/${c.periode}/${c.devise}/${c.vue}${c.reel ? '/reel' : ''}`;
 

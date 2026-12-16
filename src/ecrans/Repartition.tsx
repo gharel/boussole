@@ -2,19 +2,21 @@
 import { Pied, Retour } from '../app/composants';
 import { Curseurs } from '../app/Curseurs';
 import { changer, cours, etat } from '../app/etat';
-import { Icone } from '../app/icones';
+import { Icone, Pastille } from '../app/icones';
 import { Sens, Variation } from '../app/Sens';
 import type { Cours } from '../domaine/cours.ts';
 import { DEVISE, somme, sommeAxe } from '../domaine/format.ts';
 import { choisis, passe } from '../domaine/repartition.ts';
 import { totalParts, type Parts } from '../domaine/scenario.ts';
 import { couleur, FAMILLES, PLACEMENT } from '../donnees/placements.ts';
+import { partsDe, PROFILS } from '../donnees/profils.ts';
 import { Trait } from '../graphiques/commun';
 import { Courbe } from '../graphiques/Courbe';
 
 export function LienRepartition() {
   return (
     <a class="carte-lien" href="#repartition">
+      <Pastille nom="balance" />
       <span>
         <b>Ma répartition</b>
         <span class="att pt">Partagez une somme fictive et regardez sa pire baisse passée.</span>
@@ -129,6 +131,15 @@ export function Repartition() {
       </div>
       <form class="pile curseurs" onSubmit={(e) => e.preventDefault()}>
         <h2>Votre partage</h2>
+        <p class="pt" id="partir">Partir d’un exemple :</p>
+        <div class="puces" role="group" aria-labelledby="partir">
+          {PROFILS.map((x) => (
+            <button key={x.id} type="button" class="puce" onClick={() => changer({ repartition: partsDe(x) })}>
+              <Icone nom={x.icone} />
+              {x.nom}
+            </button>
+          ))}
+        </div>
         <Curseurs c={c} parts={parts} onChange={(repartition) => changer({ repartition })} />
       </form>
       {totalParts(parts) === 100 && (

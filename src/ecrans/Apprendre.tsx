@@ -1,11 +1,14 @@
+import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
-import { Choix, Pied } from '../app/composants';
+import { Pied, Retour } from '../app/composants';
 import { changer, etat } from '../app/etat';
-import { Icone } from '../app/icones';
+import { Icone, Pastille, type NomIcone } from '../app/icones';
 import { normaliser } from '../domaine/format.ts';
+import { ICONE_LECON, ICONE_NIVEAU } from '../donnees/icones-lecons.ts';
 import { LECONS, NIVEAUX } from '../donnees/lecons';
 import { LEXIQUE } from '../donnees/lexique.ts';
-import { LienConseils, LienOffres } from './Conseils';
+import { LienConseils } from './Conseils';
+import { UneQuestion } from './Lecon';
 
 function Accueil() {
   const fini = () => changer({ accueilVu: true });
@@ -25,21 +28,79 @@ function Accueil() {
   );
 }
 
+const Carte = ({ href, icone, nom, children }: { href: string; icone: NomIcone; nom: string; children: ComponentChildren }) => (
+  <a class="carte-lien" href={href}>
+    <Pastille nom={icone} />
+    <span>
+      <b>{nom}</b>
+      <span class="att pt">{children}</span>
+    </span>
+    <Icone nom="droite" />
+  </a>
+);
+
+/** La même question toute la journée, parmi les leçons débutant et les leçons déjà faites. */
+function QuestionDuJour() {
+  const { faites } = etat.value;
+  const [tirage] = useState(() => {
+    const choix = LECONS.filter((l) => l.niveau === 'debutant' || faites.includes(l.id)).flatMap((l) => l.questions.map((q) => ({ q, l })));
+    const d = new Date();
+    const jour = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
+    return choix[(jour * 7) % choix.length];
+  });
+  if (!tirage) return null;
+  return (
+    <section class="rep" aria-labelledby="jour">
+      <h2 id="jour" class="avec-icone">
+        <Icone nom="question" />
+        La question du jour
+      </h2>
+      <UneQuestion q={tirage.q} nom="jour" onReponse={() => undefined} />
+      <a class="lien" href={`#lecon/${tirage.l.id}`}>
+        Leçon : {tirage.l.titre}
+      </a>
+    </section>
+  );
+}
+
 export function Apprendre() {
   const { niveau, faites, accueilVu } = etat.value;
   const n = NIVEAUX.find((x) => x.id === niveau) ?? NIVEAUX[0];
   const liste = LECONS.filter((l) => l.niveau === n.id);
   const ok = liste.filter((l) => faites.includes(l.id)).length;
-  const suivante = liste.find((l) => !faites.includes(l.id));
+  const suivante = liste.find((l) => !faites.includes(l.id)) ?? LECONS.find((l) => !faites.includes(l.id));
+  const fini = (id: string) => LECONS.every((l) => l.niveau !== id || faites.includes(l.id));
   return (
     <>
       <div class="tete">
         <h1 tabIndex={-1}>Apprendre</h1>
         <p class="att">{LECONS.length} leçons courtes, écrites pour être faciles à lire et à comprendre.</p>
       </div>
-      {!accueilVu && <Accueil />}
-      <div class="niveaux">
-        <Choix nom="Niveau" options={NIVEAUX} valeur={n.id} onChange={(v) => changer({ niveau: v })} />
+      {!accueilVu ? (
+        <Accueil />
+      ) : suivante ? (
+        <a class="rep suite" href={`#lecon/${suivante.id}`}>
+          <Pastille nom={ICONE_LECON[suivante.id] ?? 'livre'} />
+          <span class="corps">
+            <span class="pt">À suivre</span>
+            <b>{suivante.titre}</b>
+          </span>
+          <Icone nom="droite" />
+        </a>
+      ) : (
+        <p class="rep fete">
+          <Pastille nom="trophee" />
+          <b>Vous avez fait toutes les leçons.</b>
+        </p>
+      )}
+      <div class="niveaux" role="group" aria-label="Niveau">
+        {NIVEAUX.map((x) => (
+          <button key={x.id} type="button" class="profil" aria-pressed={x.id === n.id} onClick={() => changer({ niveau: x.id })}>
+            <Pastille nom={fini(x.id) ? 'trophee' : ICONE_NIVEAU[x.id]} />
+            <b>{x.nom}</b>
+            {fini(x.id) && <span class="cache">, terminé</span>}
+          </button>
+        ))}
       </div>
       <section class="pile">
         <h2>{n.nom}</h2>
@@ -56,10 +117,10 @@ export function Apprendre() {
             return (
               <li key={l.id}>
                 <a href={`#lecon/${l.id}`}>
-                  <span class={`no${faite ? ' ok' : ''}`}>{faite ? <Icone nom="coche" /> : i + 1}</span>
+                  <Pastille nom={faite ? 'coche' : (ICONE_LECON[l.id] ?? 'livre')} classe={faite ? 'ok' : ''} />
                   <span class="corps">
                     <b>{l.titre}</b>
-                    {faite && <span class="att pt">Faite</span>}
+                    <span class="att pt">{faite ? 'Faite' : `Leçon ${i + 1}`}</span>
                   </span>
                   <Icone nom="droite" />
                 </a>
@@ -67,25 +128,15 @@ export function Apprendre() {
             );
           })}
         </ol>
-        {suivante ? (
-          accueilVu && (
-            <a class="ui-btn auto" href={`#lecon/${suivante.id}`}>
-              {ok ? 'Continuer' : 'Commencer'} le niveau
-            </a>
-          )
-        ) : (
-          <p>Vous avez fini ce niveau.</p>
-        )}
       </section>
+      {accueilVu && <QuestionDuJour />}
       <LienConseils />
-      <LienOffres />
-      <a class="carte-lien" href="#aveugle">
-        <span>
-          <b>Jouer à l’aveugle</b>
-          <span class="att pt">Une vraie période de 5 ans, sans nom ni date. Garder, ajouter ou vendre ?</span>
-        </span>
-        <Icone nom="droite" />
-      </a>
+      <Carte href="#aveugle" icone="masque" nom="Jouer à l’aveugle">
+        Une vraie période de 5 ans, sans nom ni date. Garder, ajouter ou vendre ?
+      </Carte>
+      <Carte href="#lexique" icone="lexique" nom="Lexique">
+        {LEXIQUE.length} mots expliqués simplement.
+      </Carte>
       <Pied />
     </>
   );
@@ -97,6 +148,7 @@ export function Lexique() {
   const trouves = LEXIQUE.filter((l) => normaliser(l.join(' ')).includes(mot));
   return (
     <>
+      <Retour href="#apprendre">Apprendre</Retour>
       <div class="tete">
         <h1 tabIndex={-1}>Lexique</h1>
         <p class="att">{LEXIQUE.length} mots, chacun en deux phrases au plus.</p>

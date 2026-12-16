@@ -1,6 +1,10 @@
+import type { NomIcone } from '../app/icones';
 import type { ClePlacement } from '../domaine/types.ts';
 
 export const FAMILLES = ['Actions', 'Obligations', 'Matières premières', 'Crypto', 'Devises', 'Épargne'] as const;
+
+/** Une icône fixe par sorte de placement, la même sur tous les écrans (spec 013). */
+export const ICONE_FAMILLE: Record<(typeof FAMILLES)[number], NomIcone> = { Actions: 'immeuble', Obligations: 'banque', 'Matières premières': 'gemme', Crypto: 'bitcoin', Devises: 'billet', Épargne: 'tirelire' };
 
 export interface Placement {
   nom: string;
