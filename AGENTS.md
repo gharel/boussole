@@ -1,0 +1,45 @@
+# AGENTS.md : Boussole (comprendre les placements)
+
+Consignes pour les agents de code et les humains qui travaillent sur ce projet. Produit : `docs/PLAN.md`. Fonctionnalités : `docs/specs/`. Données et licences : `docs/SOURCES.md`. Applis existantes : `docs/BENCHMARK.md`.
+
+Les demandes explicites de l’utilisateur priment sur ce document.
+
+## État
+
+16 décembre 2026 : plan, specs et maquette validés ; lot 1 codé (0.1.0), dépôt public `gharel/boussole`, publié sur gharel.github.io/boussole. Lot 2 (specs 005 et 004 « avancé ») : à lancer sur demande.
+
+## Le produit
+
+Application web installable, en français, gratuite, sans compte : leçons courtes, vrais cours sur 20 ans (actions, obligations, or, crypto, épargne), comparaison et scénarios rejoués dans le passé.
+
+## Règles
+
+- **Expliquer, jamais conseiller** : aucun achat recommandé, aucun classement de placements, aucune prévision, aucun lien affilié.
+- **Le risque à côté du gain** : un rendement s’affiche toujours avec la pire baisse.
+- **Chiffres** : chaque série a une source, une licence et une date. « Reconstitué », « sans dividendes » et « théorique » restent visibles. Aucun chiffre inventé, y compris dans les leçons.
+- **Devises** : dollar, euro et XPF pour chaque placement. Parité fixe : 1 000 XPF = 8,38 €. Un indice n’a pas de prix : montrer ce que valent 100 € placés. Inflation française seulement en euros et en XPF.
+- **Comparaisons** : même devise, même départ, dividendes traités de la même façon.
+- **Licences** : pas de Yahoo Finance, Stooq, Nasdaq ni Nikkei. La série OCDE (Actions France) est `retenue: true` dans `outils/cours/collecter.ts` : ni téléchargée, ni publiée, masquée par l’appli. Ne lever cette retenue qu’après lecture de la licence. Coin Metrics est en CC BY-NC : ni publicité ni vente. La licence du code ne couvre pas les données.
+- **Design** : `perso/design.md`, socle copié sans modification, Inter, marque moutarde (teinte 92). Une couleur fixe par placement, toujours avec son nom ; gain et perte avec un signe.
+- **Icône** : `docs/identite/boussole.svg` (3b, « Nord et sud »), une seule source.
+- **Textes** : vouvoiement, phrases courtes, typographie française, espaces insécables avant `: ; ! ? %` et `€`, ni emoji ni tiret cadratin.
+- **Leçons** : règles FALC de la spec 004. Ne jamais écrire « certifié FALC » sans relecture par des personnes concernées.
+- **Graphiques** : courbe pour suivre, chandeliers (bougies) pour le début, la fin, le plus haut et le plus bas. Pas de graphique empilé (refusé). Une bougie calculée sur des moyennes mensuelles le dit ; ne jamais inventer un plus haut ou un plus bas. Chaque graphique a son « Comment lire ce graphique ».
+- **Données personnelles** : sur l’appareil seulement ; aucun service tiers appelé depuis l’appareil.
+- **Specs** : une fonctionnalité nouvelle = un fichier validé avant le code.
+- **Tests muets** : navigateur lancé avec `--mute-audio`.
+
+## Code
+
+- Preact, signaux, TypeScript strict, Vite. Pas de base locale : `localStorage` (`boussole:etat`, `src/domaine/sauvegarde.ts`).
+- `src/domaine/` : calculs purs, testés. `src/graphiques/` : SVG écrit ici. `src/donnees/` : textes et leçons. `src/ecrans/` : écrans.
+- `npm run cours` écrit `donnees-sources/*.csv` (copie contrôlée de chaque source), puis `public/donnees/*.json`. Une source en panne garde sa dernière copie. Le flux `pages.yml` le fait chaque jour.
+- Les cours sont hors du précache : `src/app/etat.ts` les garde et les rafraîchit sans demander de mise à jour.
+- `tests/figes/` : sources figées au 16 décembre 2026 pour les chiffres de contrôle. Ne pas les rafraîchir.
+- Avant de pousser : `npm run check` et `npm run test:e2e`. Un push sur `main` publie.
+
+## Maquette
+
+Ouvrir `maquette/index.html`. `cours.js` (vrais cours figés) reste hors du dépôt, car il contient la série OCDE : sans lui, la maquette ne s’affiche pas. Vérifier avec `node maquette/verifier.mjs` (320, 390, 820, 1440 px, clair et sombre, axe-core) ; le script emprunte Playwright à `../fonte`.
+
+La maquette sert de référence visuelle, pas de base de code.

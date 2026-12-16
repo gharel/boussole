@@ -1,0 +1,18 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.vite/
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/settings.local.json
+dev-dist/
+captures/
+# Contient la série OCDE, dont la licence n’est pas confirmée.
+maquette/cours.js
