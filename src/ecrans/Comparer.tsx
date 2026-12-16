@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { Affichage, Choix, Lire, Pied, Reglages } from '../app/composants';
 import { changer, cours, etat } from '../app/etat';
 import { ancreComparaison, type Comparaison } from '../app/routage';
+import { Sens, Variation } from '../app/Sens';
 import { rebaser } from '../domaine/cours.ts';
 import { DEVISE, duree, pourcent, somme, sommeAxe } from '../domaine/format.ts';
 import { baisses, departs } from '../domaine/mesures.ts';
@@ -143,9 +144,15 @@ export function Comparer({ adresse }: { adresse: Comparaison | null }) {
                     <Trait couleur={couleur(k)} tirets={PLACEMENT[k].tirets} />
                     {PLACEMENT[k].nom}
                   </th>
-                  <td>{somme(base * (1 + m.total), x.devise)}</td>
-                  <td>{pourcent(m.parAn)}</td>
-                  <td>{pourcent(m.pireBaisse)}</td>
+                  <td>
+                    <Sens x={m.total}>{somme(base * (1 + m.total), x.devise)}</Sens>
+                  </td>
+                  <td>
+                    <Variation x={m.parAn} />
+                  </td>
+                  <td>
+                    <Variation x={m.pireBaisse} />
+                  </td>
                   <td>{m.pireBaisse ? duree(m.retour) : '–'}</td>
                 </tr>
               );
@@ -178,7 +185,7 @@ export function Comparer({ adresse }: { adresse: Comparaison | null }) {
             <tbody>
               {cles.map((k) => {
                 const d = departs(c.fenetre(serie(k), 20, x.devise, x.reel).valeurs, gardes * 12);
-                const v = (g: number | undefined) => (g === undefined ? '–' : somme(base * (1 + g), x.devise));
+                const v = (g: number | undefined) => (g === undefined ? '–' : <Sens x={g}>{somme(base * (1 + g), x.devise)}</Sens>);
                 return (
                   <tr key={k}>
                     <th scope="row">{PLACEMENT[k].nom}</th>

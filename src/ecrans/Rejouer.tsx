@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { Choix, Lire, Pied } from '../app/composants';
 import { changer, cours, etat } from '../app/etat';
 import { Icone } from '../app/icones';
+import { Sens } from '../app/Sens';
 import type { Cours } from '../domaine/cours.ts';
 import { DEVISE, lireNombre, nombre, nomMois, somme, sommeAxe } from '../domaine/format.ts';
 import { adapter, deuxMethodes, rejouer, totalParts, type Refus, type Resultat, type Scenario } from '../domaine/scenario.ts';
@@ -9,6 +10,9 @@ import { DEVISES, type ClePlacement } from '../domaine/types.ts';
 import { PLACEMENT } from '../donnees/placements.ts';
 import { Trait } from '../graphiques/commun';
 import { Courbe } from '../graphiques/Courbe';
+
+/** Gain ou perte par rapport au total versé. */
+const gainDe = (r: Resultat) => (r.valeurs.at(-1) ?? 0) / (r.verses.at(-1) || 1) - 1;
 
 export function Rejouer() {
   const c = cours.value;
@@ -151,11 +155,16 @@ function Formulaire({ c, s, r }: { c: Cours; s: Scenario; r: Resultat | Refus })
         ) : (
           <>
             <span>
-              Valeur finale : <b class="num">{somme(r.valeurs.at(-1) ?? 0, s.devise)}</b>
+              Valeur finale : <b class="num">
+                <Sens x={gainDe(r)}>{somme(r.valeurs.at(-1) ?? 0, s.devise)}</Sens>
+              </b>
             </span>
             <span class="att num">
-              creux {r.creux > 0 ? '−' : ''}
-              {somme(r.creux, s.devise)}
+              creux{' '}
+              <Sens x={-r.creux}>
+                {r.creux > 0 ? '−' : ''}
+                {somme(r.creux, s.devise)}
+              </Sens>
             </span>
           </>
         )}
@@ -189,7 +198,15 @@ function Bilan({ c, r, s }: { c: Cours; r: Resultat; s: Scenario }) {
         De {c.date(r.x0)} à {c.date(r.x0 + r.valeurs.length - 1)}
       </h2>
       <p class="phrase-cle">
-        Vous avez versé {f(r.verses.at(-1) ?? 0)}. Vous avez <b>{f(r.valeurs.at(-1) ?? 0)}</b>. Au pire moment, vous aviez perdu <b>{f(r.creux)}</b> depuis le plus haut.
+        Vous avez versé {f(r.verses.at(-1) ?? 0)}. Vous avez{' '}
+        <b>
+          <Sens x={gainDe(r)}>{f(r.valeurs.at(-1) ?? 0)}</Sens>
+        </b>
+        . Au pire moment, vous aviez perdu{' '}
+        <b>
+          <Sens x={-r.creux}>{f(r.creux)}</Sens>
+        </b>{' '}
+        depuis le plus haut.
       </p>
       <div class="leg">
         <span>
@@ -216,7 +233,7 @@ function Bilan({ c, r, s }: { c: Cours; r: Resultat; s: Scenario }) {
         <div>
           <dt>Valeur finale</dt>
           <dd>
-            {f(r.valeurs.at(-1) ?? 0)}
+            <Sens x={gainDe(r)}>{f(r.valeurs.at(-1) ?? 0)}</Sens>
             {r.reel !== null && (
               <small>
                 soit {f(r.reel)} aux prix de {c.date(r.x0)}
@@ -234,8 +251,10 @@ function Bilan({ c, r, s }: { c: Cours; r: Resultat; s: Scenario }) {
         <div>
           <dt>Plus gros creux</dt>
           <dd>
-            {r.creux > 0 ? '−' : ''}
-            {f(r.creux)}
+            <Sens x={-r.creux}>
+              {r.creux > 0 ? '−' : ''}
+              {f(r.creux)}
+            </Sens>
             <small>depuis le sommet précédent</small>
           </dd>
         </div>
@@ -291,10 +310,14 @@ function DeuxMethodes({ c, s }: { c: Cours; s: Scenario }) {
             {L.map((l) => (
               <tr key={l.nom}>
                 <th scope="row">{l.nom}</th>
-                <td>{f(l.r.valeurs.at(-1) ?? 0)}</td>
                 <td>
-                  {l.r.creux > 0 ? '−' : ''}
-                  {f(l.r.creux)}
+                  <Sens x={gainDe(l.r)}>{f(l.r.valeurs.at(-1) ?? 0)}</Sens>
+                </td>
+                <td>
+                  <Sens x={-l.r.creux}>
+                    {l.r.creux > 0 ? '−' : ''}
+                    {f(l.r.creux)}
+                  </Sens>
                 </td>
                 <td>{moisSous(l.r)}</td>
               </tr>

@@ -127,9 +127,9 @@ progress::-moz-progress-bar{background:var(--primary)}
 .lien{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:500;text-underline-offset:4px}
 
 /* Chandeliers : vert et rouge, toujours doublés des mots « Hausse » et « Baisse » */
-:root{--hausse:#4b9b3a;--perte:#b3261e}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--hausse:#63b552;--perte:#e5534b}}
-:root[data-theme=dark]{--hausse:#63b552;--perte:#e5534b}
+:root{--hausse:#4b9b3a;--monte:#2c7a1c;--descend:#b3261e;--perte:#b3261e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--hausse:#63b552;--monte:#63b552;--descend:#ff7b72;--perte:#e5534b}}
+:root[data-theme=dark]{--hausse:#63b552;--monte:#63b552;--descend:#ff7b72;--perte:#e5534b}
 .carre{width:12px;height:12px;display:inline-block;flex:none}
 .bulle .deux-col{justify-content:space-between;gap:16px}
 .liste a.ligne .prix{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px}
@@ -258,3 +258,7 @@ dialog.dialogue::backdrop{background:rgb(0 0 0 / .45)}
   .offres>div{grid-template-columns:minmax(0,1fr);gap:4px;align-content:start}
   .offres>div+div{border-top:0;border-left:1px solid var(--border)}
 }
+
+/* Chiffres en hausse ou en baisse : plus foncés que les bougies, pour rester lisibles en petit */
+.monte{color:var(--monte)}
+.descend{color:var(--descend)}

@@ -1,3 +1,4 @@
+import { Sens } from '../app/Sens';
 import type { Bougie } from '../domaine/bougies.ts';
 import { graduations } from '../domaine/echelle.ts';
 import { pourcent, somme, sommeAxe } from '../domaine/format.ts';
@@ -80,7 +81,9 @@ export function Chandeliers({ titre, bougies, hauteur = 280, log = false, format
           <>
             <span class="att">{b.titre}</span>
             <div>
-              <b>{sens(b)}</b>
+              <b>
+                <Sens x={b.fin / b.debut - 1}>{sens(b)}</Sens>
+              </b>
             </div>
             {quatre(b).map(([t, v]) => (
               <div key={t} class="deux-col">

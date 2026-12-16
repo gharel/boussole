@@ -6,7 +6,7 @@ Les demandes explicites de l’utilisateur priment sur ce document.
 
 ## État
 
-16 décembre 2026 : plan, specs et maquette validés ; 0.5.0 codée (specs 001 à 006, 008, 009 parties A et B, 010 ; 007 retirée), dépôt public `gharel/boussole`, publié sur gharel.github.io/boussole.
+16 décembre 2026 : plan, specs et maquette validés ; 0.5.1 codée (specs 001 à 006, 008, 009 parties A et B, 010, 011 ; 007 retirée), dépôt public `gharel/boussole`, publié sur gharel.github.io/boussole.
 
 ## Le produit
 
@@ -21,7 +21,7 @@ Application web installable, en français, gratuite, sans compte : leçons court
 - **Devises** : dollar, euro et XPF pour chaque placement. Parité fixe : 1 000 XPF = 8,38 €. Un indice n’a pas de prix : montrer ce que valent 100 € placés. Inflation française seulement en euros et en XPF.
 - **Comparaisons** : même devise, même départ, dividendes traités de la même façon.
 - **Licences** : pas de Yahoo Finance, Stooq, Nasdaq ni Nikkei. La série OCDE (Actions France) est `retenue: true` dans `outils/cours/collecter.ts` : ni téléchargée, ni publiée, masquée par l’appli. Ne lever cette retenue qu’après lecture de la licence. Coin Metrics est en CC BY-NC : ni publicité ni vente. La licence du code ne couvre pas les données.
-- **Design** : `perso/design.md`, socle copié sans modification, Inter, marque moutarde (teinte 92). Une couleur fixe par placement, toujours avec son nom ; gain et perte avec un signe. Toute nouvelle couleur de placement : contraste d’au moins 3 et écart vérifié pour les daltoniens.
+- **Design** : `perso/design.md`, socle copié sans modification, Inter, marque moutarde (teinte 92). Une couleur fixe par placement, toujours avec son nom ; gain en vert et perte en rouge, toujours avec un signe ou un mot (`src/app/Sens.tsx`, spec 011). Toute nouvelle couleur de placement : contraste d’au moins 3 et écart vérifié pour les daltoniens.
 - **Icône** : `docs/identite/boussole.svg` (3b, « Nord et sud »), une seule source.
 - **Textes** : vouvoiement, phrases courtes, typographie française, espaces insécables avant `: ; ! ? %` et `€`, ni emoji ni tiret cadratin.
 - **Série plus courte que la période** : `Cours.periodePour` ouvre sur la plus longue période remplie. Jamais « 20 ans » par défaut pour le bitcoin, son départ à quelques centimes trompe (spec 008).

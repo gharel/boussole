@@ -1,13 +1,14 @@
 // Composants communs aux écrans.
 import type { ComponentChildren } from 'preact';
 import type { Cours } from '../domaine/cours.ts';
-import { DEVISE, duree, pourcent, somme } from '../domaine/format.ts';
+import { DEVISE, duree, somme } from '../domaine/format.ts';
 import { departs, type Mesures as TMesures } from '../domaine/mesures.ts';
 import type { Etat } from '../domaine/sauvegarde.ts';
 import { DEVISES, PERIODES, type ClePlacement } from '../domaine/types.ts';
 import { LIRE, type Lecture } from '../donnees/lire.ts';
 import { changer, etat, route } from './etat';
 import { Icone } from './icones';
+import { Sens, Variation } from './Sens';
 
 export const Choisir = changer;
 
@@ -117,8 +118,12 @@ export function SiJeGarde({ c, k }: { c: Cours; k: ClePlacement }) {
                 <td>
                   {d.perdants} sur {d.nombre}
                 </td>
-                <td>{somme(base * (1 + d.pire), devise)}</td>
-                <td>{somme(base * (1 + d.median), devise)}</td>
+                <td>
+                  <Sens x={d.pire}>{somme(base * (1 + d.pire), devise)}</Sens>
+                </td>
+                <td>
+                  <Sens x={d.median}>{somme(base * (1 + d.median), devise)}</Sens>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -154,12 +159,12 @@ export function Mesures({ m, c, x0 }: { m: TMesures; c: Cours; x0: number }) {
     <dl class="mes">
       <div>
         <dt>Rendement par an</dt>
-        <dd>{pourcent(m.parAn)}</dd>
+        <dd><Variation x={m.parAn} /></dd>
       </div>
       <div>
         <dt>Pire baisse</dt>
         <dd>
-          {pourcent(m.pireBaisse)}
+          <Variation x={m.pireBaisse} />
           <small>{m.pireBaisse ? `${c.date(x0 + m.de)} à ${c.date(x0 + m.a)}` : 'aucune'}</small>
         </dd>
       </div>
@@ -173,21 +178,21 @@ export function Mesures({ m, c, x0 }: { m: TMesures; c: Cours; x0: number }) {
       <div>
         <dt>Pire année</dt>
         <dd>
-          {m.pireAnnee ? pourcent(m.pireAnnee.valeur) : '–'}
+          <Variation x={m.pireAnnee?.valeur ?? null} />
           <small>{m.pireAnnee ? m.pireAnnee.annee : 'période trop courte'}</small>
         </dd>
       </div>
       <div>
         <dt>Plus forte hausse</dt>
         <dd>
-          {pourcent(m.meilleureHausse)}
+          <Variation x={m.meilleureHausse} />
           <small>{m.meilleureHausse ? `${c.date(x0 + m.hausseDe)} à ${c.date(x0 + m.hausseA)}` : 'aucune'}</small>
         </dd>
       </div>
       <div>
         <dt>Meilleure année</dt>
         <dd>
-          {m.meilleureAnnee ? pourcent(m.meilleureAnnee.valeur) : '–'}
+          <Variation x={m.meilleureAnnee?.valeur ?? null} />
           <small>{m.meilleureAnnee ? m.meilleureAnnee.annee : 'période trop courte'}</small>
         </dd>
       </div>

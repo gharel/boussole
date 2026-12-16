@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.5.1 (16 décembre 2026)
+
+- Les chiffres en hausse sont en vert et les chiffres en baisse en rouge, sur tous les écrans (spec 011).
+
 ## 0.5.0 (16 décembre 2026)
 
 - Marchés : « Au meilleur moment » à côté de « Au pire moment ». Une infobulle donne les deux dates (spec 010).

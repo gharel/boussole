@@ -2,8 +2,9 @@
 import { Pied, Retour } from '../app/composants';
 import { cours } from '../app/etat';
 import { Icone } from '../app/icones';
+import { Variation } from '../app/Sens';
 import type { Cours } from '../domaine/cours.ts';
-import { pourcent, somme } from '../domaine/format.ts';
+import { somme } from '../domaine/format.ts';
 import type { ClePlacement } from '../domaine/types.ts';
 import { A_NE_PAS_MANQUER, DIVERSIFIER, type Conseil } from '../donnees/conseils.ts';
 import { LECON } from '../donnees/lecons';
@@ -91,8 +92,12 @@ function PendantLaBaisse({ c }: { c: Cours }) {
             {lignes.map((l) => (
               <tr key={l.k}>
                 <th scope="row">{PLACEMENT[l.k].nom}</th>
-                <td>{pourcent(l.crise, 0)}</td>
-                <td>{pourcent(l.an22, 0)}</td>
+                <td>
+                  <Variation x={l.crise} d={0} />
+                </td>
+                <td>
+                  <Variation x={l.an22} d={0} />
+                </td>
               </tr>
             ))}
           </tbody>

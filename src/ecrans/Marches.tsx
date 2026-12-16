@@ -4,6 +4,7 @@ import { actualiserDirect, cotes, suivi } from '../app/direct';
 import { cours, derniers, etat, jours } from '../app/etat';
 import { Infobulle } from '../app/Infobulle';
 import { MOTS, Phrase } from '../app/Mots';
+import { Sens, Variation } from '../app/Sens';
 import { bougiesJour, bougiesMois, type PasBougie } from '../domaine/bougies.ts';
 import { dernierJour, rebaser, type Cours, type Trois } from '../domaine/cours.ts';
 import { prixDirect } from '../domaine/direct.ts';
@@ -72,7 +73,17 @@ function Aujourdhui({ c }: { c: Cours }) {
           </span>
           <span class="v num">
             <b>{taux ? `${nombre(taux.valeur, 2)} %` : prixUnite(k, prix.trois[d], d)}</b>
-            <span class="att pt">{taux ? dateTaux(taux.date) : prix.variation === null ? prix.date : `${pourcent(prix.variation, 2)} en 24 h`}</span>
+            <span class="att pt">
+              {taux ? (
+                dateTaux(taux.date)
+              ) : prix.variation === null ? (
+                prix.date
+              ) : (
+                <>
+                  <Variation x={prix.variation} d={2} /> en 24 h
+                </>
+              )}
+            </span>
           </span>
         </a>
       </li>
@@ -152,7 +163,7 @@ export function Marches() {
                   const duree = c.periodePour(k, periode);
                   const w = c.fenetre(k, duree, devise, reel);
                   const m = c.mesurer(w);
-                  const moment = (x: number) => `${somme(DEVISE[devise].base * (1 + x), devise)} (${pourcent(x, 0)})`;
+                  const moment = (x: number) => <Sens x={x}>{`${somme(DEVISE[devise].base * (1 + x), devise)} (${pourcent(x, 0)})`}</Sens>;
                   const dates = (de: number, a: number) => `${c.date(w.x0 + de)}, et revendus en ${c.date(w.x0 + a)}`;
                   const trois = finale(c, k, devise, m.total);
                   return (
@@ -164,7 +175,9 @@ export function Marches() {
                           {c.dernier(k) < fin && <span class="att pt">jusqu’à {c.date(c.dernier(k))}</span>}
                         </span>
                         <span class="v num">
-                          <b>{pourcent(m.total, 0)}</b>
+                          <b>
+                            <Variation x={m.total} d={0} />
+                          </b>
                           <span class="att pt">
                             en {duree} {duree > 1 ? 'ans' : 'an'}
                           </span>
@@ -174,7 +187,7 @@ export function Marches() {
                         </span>
                         <span class="prix num">
                           <span>
-                            {base} {reel && devise !== 'usd' ? 'valent, sans la hausse des prix,' : 'valent'} {somme(trois[devise], devise)}
+                            {base} {reel && devise !== 'usd' ? 'valent, sans la hausse des prix,' : 'valent'} <Sens x={m.total}>{somme(trois[devise], devise)}</Sens>
                             {(!reel || devise === 'usd') && <span class="att">, {autres(trois, devise)}</span>}
                           </span>
                         </span>
@@ -265,7 +278,12 @@ function FicheConnue({ c, k }: { c: Cours; k: ClePlacement }) {
             <span class="prix-net">{prixUnite(k, prix.trois[devise], devise)}</span> <span class="att">soit {autresPrix(k, prix.trois, devise)}</span>
             <br />
             <span class="att pt">
-              {prix.quand}, pour {p.unite}.{prix.variation !== null && ` ${pourcent(prix.variation, 2)} en 24 h.`}
+              {prix.quand}, pour {p.unite}.{prix.variation !== null && (
+                <>
+                  {' '}
+                  <Variation x={prix.variation} d={2} /> en 24 h.
+                </>
+              )}
               {(k === 'or' || k === 'ag') && ` Soit ${somme(prix.trois[devise] / 31.1034768, devise)} le gramme.`}
             </span>
           </p>
@@ -279,11 +297,18 @@ function FicheConnue({ c, k }: { c: Cours; k: ClePlacement }) {
         )}
         {devise !== etat.value.devise && <p class="att pt">Le cours est montré en {devise === 'usd' ? 'dollars : en euros et en XPF, il ne bouge pas.' : 'euros : en dollars, il ne bouge pas.'}</p>}
         <p class="phrase-cle">
-          {somme(base, devise)} placés en {quand} sont devenus <b>{somme(trois[devise], devise)}</b>
+          {somme(base, devise)} placés en {quand} sont devenus{' '}
+          <b>
+            <Sens x={m.total}>{somme(trois[devise], devise)}</Sens>
+          </b>
           {apres ? ', sans la hausse des prix' : `, ${autres(trois, devise)}`}.{' '}
           {m.pireBaisse < 0 && (
             <>
-              Au pire moment, la valeur a baissé de <b>{pourcent(-m.pireBaisse, 0).slice(1)}</b>.
+              Au pire moment, la valeur a baissé de{' '}
+              <b>
+                <Sens x={m.pireBaisse}>{pourcent(-m.pireBaisse, 0).slice(1)}</Sens>
+              </b>
+              .
             </>
           )}
         </p>

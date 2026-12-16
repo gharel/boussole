@@ -1,6 +1,7 @@
 import { useRef, useState } from 'preact/hooks';
 import { Pied, Retour } from '../app/composants';
 import { cours } from '../app/etat';
+import { Sens } from '../app/Sens';
 import { AJOUT, decider, DEPART, DUREE, finie, PAS, sansRienFaire, tirer, valeur, type Decision, type Partie } from '../domaine/aveugle.ts';
 import { somme } from '../domaine/format.ts';
 import { PLACEMENT } from '../donnees/placements.ts';
@@ -42,7 +43,7 @@ export function Aveugle() {
         ) : (
           <>
             <p role="status">
-              {fin ? 'À la fin, vous avez' : p.parts > 0 ? `Vos ${somme(DEPART + p.ajoute)} valent` : 'Vous avez vendu. Vous gardez'} <b class="num">{somme(valeur(p))}</b>.{!fin && ` Mois ${p.mois} sur ${DUREE}.`}
+              {fin ? 'À la fin, vous avez' : p.parts > 0 ? `Vos ${somme(DEPART + p.ajoute)} valent` : 'Vous avez vendu. Vous gardez'} <b class="num"><Sens x={valeur(p) / (DEPART + p.ajoute) - 1}>{somme(valeur(p))}</Sens></b>.{!fin && ` Mois ${p.mois} sur ${DUREE}.`}
             </p>
             <Courbe
               titre={fin ? `${PLACEMENT[p.cle].nom}, période révélée` : 'Période cachée'}
@@ -57,7 +58,7 @@ export function Aveugle() {
                   C’était <b>{PLACEMENT[p.cle].nom}</b>, de {c.date(p.x0)} à {c.date(p.x0 + DUREE)}.
                 </p>
                 <p>
-                  Sans rien faire, vous auriez <b class="num">{somme(sansRienFaire(p))}</b>
+                  Sans rien faire, vous auriez <b class="num"><Sens x={sansRienFaire(p) / (DEPART + p.ajoute) - 1}>{somme(sansRienFaire(p))}</Sens></b>
                   {p.ajoute > 0 && `, dont ${somme(p.ajoute)} gardés de côté`}.{p.decisions === 0 && ' C’est votre choix : vous avez tout gardé.'}
                 </p>
                 <p>Une seule période ne dit pas quelle décision est bonne en général.</p>
