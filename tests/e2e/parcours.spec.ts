@@ -247,3 +247,31 @@ test('pire et meilleur moment : dates au survol, au clavier ; conseils et offres
   await expect(page.getByRole('heading', { name: 'Robo-advisor', exact: true })).toBeVisible();
   await expect(page.getByRole('row', { name: /N26/ })).toContainText(/2,98\s€.*1,80\s€/);
 });
+
+test('favoris en premier, répartition, tarifs anciens', async ({ page }) => {
+  await ouvrir(page, '#fiche/btc');
+  await page.getByRole('button', { name: 'Favori' }).click();
+  await aller(page, '#marches');
+  await expect(page.locator('.jour > .liste > li')).toHaveCount(1);
+  await page.getByText('Choisir mes favoris').click();
+  await page.getByRole('group', { name: 'Favoris' }).getByRole('button', { name: 'Or', exact: true }).click();
+  await expect(page.locator('.jour > .liste > li')).toHaveCount(2);
+  await page.reload();
+  await expect(page.locator('.jour > .liste > li')).toHaveCount(2);
+  await aller(page, '#repartition');
+  await expect(page.getByText(/3\ssortes\sde\splacements/)).toBeVisible();
+  await page.getByLabel('Or', { exact: true }).fill('0');
+  await expect(page.getByText('Ce que ce partage a vécu')).toHaveCount(0);
+  await page.getByLabel('Bitcoin').fill('10');
+  await expect(page.getByText(/Une\scrypto\speut\stout\sperdre/)).toBeVisible();
+  await expect(page.getByRole('row', { name: /Votre partage/ })).toBeVisible();
+  await page.getByRole('link', { name: 'Continuer dans Rejouer' }).click();
+  await expect(page.getByLabel('Bitcoin')).toHaveValue('10');
+  await expect(page.getByText('Valeur finale').first()).toBeVisible();
+  await aller(page, '#offres');
+  await expect(page.getByText(/plus\sde\strois\smois/)).toHaveCount(0);
+  await page.clock.setFixedTime(new Date('2027-04-01'));
+  await aller(page, '#conseils');
+  await aller(page, '#offres');
+  await expect(page.getByText(/plus\sde\strois\smois/)).toBeVisible();
+});

@@ -22,6 +22,10 @@ export interface Etat {
   /** Scénario affiché dans Rejouer, et scénarios enregistrés. */
   scenario: Scenario;
   scenarios: ScenarioNomme[];
+  /** Valeurs affichées en premier dans « Aujourd’hui » (spec 012). */
+  favoris: ClePlacement[];
+  /** Partage fictif de « Ma répartition ». */
+  repartition: Parts;
 }
 
 export const ETAT_INITIAL: Etat = {
@@ -37,9 +41,21 @@ export const ETAT_INITIAL: Etat = {
   direct: true,
   scenario: SCENARIO_INITIAL,
   scenarios: [],
+  favoris: [],
+  repartition: SCENARIO_INITIAL.parts,
 };
 
 const parmi = <T>(liste: readonly T[], v: unknown, defaut: T): T => (liste.includes(v as T) ? (v as T) : defaut);
+
+function lireParts(brut: unknown): Parts {
+  const p = (typeof brut === 'object' && brut !== null ? brut : {}) as Record<string, unknown>;
+  const parts: Parts = {};
+  for (const k of PLACEMENTS) {
+    const v = p[k];
+    if (typeof v === 'number' && v > 0 && v <= 100) parts[k] = v;
+  }
+  return parts;
+}
 
 /** Null si une valeur manque ou sort des bornes. */
 function lireScenario(brut: unknown): Scenario | null {
@@ -51,13 +67,7 @@ function lireScenario(brut: unknown): Scenario | null {
   };
   const [somme, mensuel, annee, mois, frais] = [borne('somme', 1e11), borne('mensuel', 1e10), borne('annee', 2100, 2006), borne('mois', 11), borne('frais', 10)];
   if (!devise || somme === null || mensuel === null || annee === null || mois === null || frais === null || !Number.isInteger(annee) || !Number.isInteger(mois)) return null;
-  const p = (typeof b['parts'] === 'object' && b['parts'] !== null ? b['parts'] : {}) as Record<string, unknown>;
-  const parts: Parts = {};
-  for (const k of PLACEMENTS) {
-    const v = p[k];
-    if (typeof v === 'number' && v > 0 && v <= 100) parts[k] = v;
-  }
-  return { devise, somme, mensuel, annee, mois, frais, parts, equilibre: b['equilibre'] !== false };
+  return { devise, somme, mensuel, annee, mois, frais, parts: lireParts(b['parts']), equilibre: b['equilibre'] !== false };
 }
 
 /** Relit un état enregistré ou importé : toute valeur inconnue reprend sa valeur de départ. */
@@ -84,6 +94,8 @@ export function lireEtat(brut: unknown): Etat {
           return s && typeof nom === 'string' ? [{ ...s, nom: nom.slice(0, 40) }] : [];
         })
       : [],
+    favoris: Array.isArray(b['favoris']) ? PLACEMENTS.filter((k) => (b['favoris'] as unknown[]).includes(k)) : [],
+    repartition: typeof b['repartition'] === 'object' && b['repartition'] !== null ? lireParts(b['repartition']) : d.repartition,
   };
 }
 

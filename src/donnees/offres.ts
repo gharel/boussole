@@ -1,7 +1,12 @@
 // Quatre offres gratuites comparées (spec 010). Ordre alphabétique, ni note ni lien de parrainage.
 // Chaque case dit d’où elle vient. Revolut refuse la lecture automatique de son site et celui de Deblock
 // ne livre aucun tarif : leurs chiffres viennent d’autres sites. Relevé dans docs/SOURCES.md.
-export const LU_LE = '16 décembre 2026';
+import { dateJour } from '../domaine/format.ts';
+
+export const LU = '2026-12-16';
+export const LU_LE = dateJour(new Date(LU));
+/** Plus de trois mois : les tarifs ont pu changer, l’écran le dit. */
+export const tarifsAnciens = (maintenant = Date.now()): boolean => maintenant - Date.parse(LU) > 92 * 864e5;
 
 export const OFFRES = [
   { id: 'bitstack', nom: 'Bitstack', offre: 'Standard', quoi: 'Épargne en bitcoin seulement.' },

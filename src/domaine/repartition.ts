@@ -1,0 +1,44 @@
+// « Ma répartition » : ce qu’un partage aurait vécu, à côté de chaque placement seul (spec 012).
+import type { Cours } from './cours.ts';
+import type { Mesures } from './mesures.ts';
+import { rejouer, SCENARIO_INITIAL, totalParts, type Parts } from './scenario.ts';
+import { PLACEMENTS, type ClePlacement, type Devise, type Periode } from './types.ts';
+
+export interface Passe {
+  x0: number;
+  valeurs: number[];
+  mesures: Mesures;
+  seuls: { k: ClePlacement; mesures: Mesures }[];
+  ans: Periode;
+  /** Placement trop récent pour 20 ans : il raccourcit la période. */
+  recent: ClePlacement | null;
+}
+
+export const choisis = (parts: Parts): ClePlacement[] => PLACEMENTS.filter((k) => (parts[k] ?? 0) > 0);
+
+/** Null si le total ne fait pas 100 % ou si la période commune est trop courte. */
+export function passe(c: Cours, parts: Parts, devise: Devise, base = 100): Passe | null {
+  const cles = choisis(parts);
+  if (totalParts(parts) !== 100 || !cles.length || cles.some((k) => c.premier(k) < 0)) return null;
+  const fin = Math.min(...cles.map((k) => c.dernier(k)));
+  // Une crypto part de quelques centimes : on garde la plus longue période que toutes remplissent (spec 008).
+  const recent = cles.reduce((a, k) => (c.periodePour(k, 20) < c.periodePour(a, 20) ? k : a));
+  const ans = c.periodePour(recent, 20);
+  const x0 = Math.max(0, fin - ans * 12, ...cles.map((k) => c.premier(k)));
+  const suivre = (p: Parts) => rejouer(c, { ...SCENARIO_INITIAL, devise, somme: base, mensuel: 0, frais: 0, annee: c.annee(x0), mois: c.mois(x0), parts: p, equilibre: true });
+  const r = suivre(parts);
+  if ('refus' in r) return null;
+  const mesurer = (valeurs: number[]) => c.mesurer({ x0, valeurs });
+  return {
+    x0,
+    valeurs: r.valeurs,
+    mesures: mesurer(r.valeurs),
+    // Tous les placements s’arrêtent au même mois que le partage.
+    seuls: cles.flatMap((k) => {
+      const s = suivre({ [k]: 100 });
+      return 'refus' in s ? [] : [{ k, mesures: mesurer(s.valeurs.slice(0, r.valeurs.length)) }];
+    }),
+    ans,
+    recent: ans < 20 ? recent : null,
+  };
+}

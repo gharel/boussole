@@ -2,7 +2,8 @@ import { useState } from 'preact/hooks';
 import { ActionsEtf } from '../app/ActionsEtf';
 import { Affichage, Choix, Choisir, Lire, Mesures, Pied, Reglages, Retour, SiJeGarde } from '../app/composants';
 import { actualiserDirect, cotes, suivi } from '../app/direct';
-import { cours, derniers, etat, jours } from '../app/etat';
+import { changer, cours, derniers, etat, jours } from '../app/etat';
+import { Icone } from '../app/icones';
 import { Infobulle } from '../app/Infobulle';
 import { MOTS, Phrase } from '../app/Mots';
 import { Sens, Variation } from '../app/Sens';
@@ -50,10 +51,20 @@ function prixActuel(c: Cours, k: ClePlacement, d: Devise): { trois: Trois; date:
 const dateTaux = (d: string) => (d.length > 7 ? dateJour(new Date(d)) : `${nomMois(Number(d.slice(5, 7)) - 1)} ${d.slice(0, 4)}`);
 const tauxDe = (k: ClePlacement) => (k === 'ob' || k === 'obus' ? (derniers.value?.[k] ?? null) : null);
 
+/** Un favori a un prix du jour ou un taux. */
+const suivable = (k: ClePlacement) => Boolean(PLACEMENT[k].unite) || tauxDe(k) !== null;
+const basculer = (k: ClePlacement) => {
+  const { favoris } = etat.value;
+  changer({ favoris: favoris.includes(k) ? favoris.filter((x) => x !== k) : [...favoris, k] });
+};
+
 /** « Aujourd’hui » : le dernier prix de tout ce qui en a un, et les taux d’État (spec 009). */
 function Aujourdhui({ c }: { c: Cours }) {
   const [message, setMessage] = useState('');
-  const { direct, devise } = etat.value;
+  const { direct, devise, favoris } = etat.value;
+  const valeurs = [...c.placements.filter((k) => !tauxDe(k)), ...c.placements.filter(tauxDe)].filter(suivable);
+  const premiers = valeurs.filter((k) => favoris.includes(k));
+  const reste = valeurs.filter((k) => !favoris.includes(k));
   const actualiser = async () => {
     setMessage('Recherche des derniers prix…');
     await actualiserDirect();
@@ -112,7 +123,28 @@ function Aujourdhui({ c }: { c: Cours }) {
       <p class="cache" role="status">
         {message}
       </p>
-      <ul class="liste">{[...c.placements.filter((k) => !tauxDe(k)), ...c.placements.filter(tauxDe)].map(ligne)}</ul>
+      <ul class="liste">{(premiers.length ? premiers : valeurs).map(ligne)}</ul>
+      <div>
+        {premiers.length > 0 && reste.length > 0 && (
+          <details class="plus">
+            <summary>
+              Les autres valeurs <span class="att">: {reste.length}</span>
+            </summary>
+            <ul class="liste">{reste.map(ligne)}</ul>
+          </details>
+        )}
+        <details class="plus">
+          <summary>Choisir mes favoris</summary>
+          <p class="att pt">Vos favoris s’affichent en premier.</p>
+          <div class="puces" role="group" aria-label="Favoris">
+            {valeurs.map((k) => (
+              <button key={k} type="button" class="puce" aria-pressed={favoris.includes(k)} onClick={() => basculer(k)}>
+                {PLACEMENT[k].nom}
+              </button>
+            ))}
+          </div>
+        </details>
+      </div>
     </section>
   );
 }
@@ -273,6 +305,12 @@ function FicheConnue({ c, k }: { c: Cours; k: ClePlacement }) {
       <div class="tete">
         <h1 tabIndex={-1}>{p.nom}</h1>
         <p class="att">{p.serie}</p>
+        {suivable(k) && (
+          <button type="button" class="ui-btn ui-btn--outline ui-btn--sm auto favori" aria-pressed={etat.value.favoris.includes(k)} onClick={() => basculer(k)}>
+            <Icone nom="etoile" />
+            Favori
+          </button>
+        )}
       </div>
       <div class="tete">
         {prix && (

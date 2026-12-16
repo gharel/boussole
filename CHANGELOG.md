@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.7.0 (17 décembre 2026)
+
+- Favoris : vos valeurs en premier dans « Aujourd’hui » (spec 012).
+- Ma répartition : un partage fictif, ses sortes de placements, sa pire baisse passée, et chaque placement seul sur la même période.
+- Le comparatif des offres prévient quand ses tarifs ont plus de trois mois.
+
 ## 0.6.0 (16 décembre 2026)
 
 - Marchés : Alphabet, Apple, Meta, Amazon, Microsoft et Nvidia, et des ETF S&P 500, Nasdaq 100 et CAC 40, avec leur courbe. Cours en retard d’au moins 15 minutes, par TradingView (spec 009).

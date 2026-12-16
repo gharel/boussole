@@ -6,6 +6,7 @@ import { Conseils, Offres } from '../ecrans/Conseils';
 import { EcranLecon } from '../ecrans/Lecon';
 import { Fiche, Marches } from '../ecrans/Marches';
 import { Rejouer } from '../ecrans/Rejouer';
+import { Repartition } from '../ecrans/Repartition';
 import { Reglages, Sources } from '../ecrans/Reglages';
 import { BoutonInstaller, BoutonTheme, LienPerso } from './boutons';
 import { chargerCours, cours, echec, route } from './etat';
@@ -39,6 +40,8 @@ function Ecran({ r }: { r: Route }) {
       return <Conseils />;
     case 'offres':
       return <Offres />;
+    case 'repartition':
+      return <Repartition />;
   }
 }
 

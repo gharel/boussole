@@ -8,8 +8,9 @@ import { somme } from '../domaine/format.ts';
 import type { ClePlacement } from '../domaine/types.ts';
 import { A_NE_PAS_MANQUER, DIVERSIFIER, type Conseil } from '../donnees/conseils.ts';
 import { LECON } from '../donnees/lecons';
-import { allerRetour, COUTS, CRITERES, LU_LE, OFFRES, ORIGINE, SOURCES_OFFRES } from '../donnees/offres.ts';
+import { allerRetour, COUTS, CRITERES, LU_LE, OFFRES, ORIGINE, SOURCES_OFFRES, tarifsAnciens } from '../donnees/offres.ts';
 import { PLACEMENT } from '../donnees/placements.ts';
+import { LienRepartition } from './Repartition';
 
 export function LienConseils() {
   return (
@@ -28,7 +29,7 @@ export function LienOffres() {
     <a class="carte-lien" href="#offres">
       <span>
         <b>Comparer quatre offres gratuites</b>
-        <span class="att pt">Bitstack, Deblock, N26 et Revolut : frais d’entrée, de sortie, de gestion et robo-advisor.</span>
+        <span class="att pt">Bitstack, Deblock, N26 et Revolut : frais d’entrée, de sortie, de gestion et robo-advisor.{tarifsAnciens() && ` Tarifs lus le ${LU_LE}, à vérifier.`}</span>
       </span>
       <Icone nom="droite" />
     </a>
@@ -122,6 +123,7 @@ export function Conseils() {
         <h2>Bien diversifier</h2>
         <Liste conseils={DIVERSIFIER} />
       </section>
+      <LienRepartition />
       <PendantLaBaisse c={c} />
       <section class="pile">
         <h2>À ne pas manquer</h2>
@@ -146,6 +148,12 @@ export function Offres() {
           Bitstack et N26 : chiffres de leurs sites officiels. Deblock et Revolut : chiffres d’autres sites, car nous n’avons pas pu lire leurs tarifs officiels. Boussole ne touche rien de ces entreprises.
         </p>
       </div>
+      {tarifsAnciens() && (
+        <div class="ui-alert">
+          <p class="ui-alert__title">Ces tarifs ont plus de trois mois</p>
+          <p class="ui-alert__description">Ils ont pu changer. Lisez la grille de l’offre avant d’ouvrir un compte.</p>
+        </div>
+      )}
       <dl class="offres">
         {OFFRES.map((o) => (
           <div key={o.id}>

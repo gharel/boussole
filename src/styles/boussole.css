@@ -265,3 +265,9 @@ dialog.dialogue::backdrop{background:rgb(0 0 0 / .45)}
 
 /* Cadre TradingView : `color-scheme` clair, sinon fond blanc opaque en sombre */
 .cadre-tv{display:block;width:100%;border:0;color-scheme:light}
+
+/* Favori, et curseurs de « Ma répartition » */
+.favori[aria-pressed=true]{background:var(--secondary);border-color:var(--foreground)}
+.favori[aria-pressed=true] .icone{fill:var(--primary);stroke:var(--primary)}
+.jour .plus .puces{padding:8px 0}
+.curseurs{max-width:560px}

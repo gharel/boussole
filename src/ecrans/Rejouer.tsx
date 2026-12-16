@@ -1,15 +1,17 @@
 import { useState } from 'preact/hooks';
 import { Choix, Lire, Pied } from '../app/composants';
+import { Curseurs } from '../app/Curseurs';
 import { changer, cours, etat } from '../app/etat';
 import { Icone } from '../app/icones';
 import { Sens } from '../app/Sens';
 import type { Cours } from '../domaine/cours.ts';
 import { DEVISE, lireNombre, nombre, nomMois, somme, sommeAxe } from '../domaine/format.ts';
 import { adapter, deuxMethodes, rejouer, totalParts, type Refus, type Resultat, type Scenario } from '../domaine/scenario.ts';
-import { DEVISES, type ClePlacement } from '../domaine/types.ts';
+import { DEVISES } from '../domaine/types.ts';
 import { PLACEMENT } from '../donnees/placements.ts';
 import { Trait } from '../graphiques/commun';
 import { Courbe } from '../graphiques/Courbe';
+import { LienRepartition } from './Repartition';
 
 /** Gain ou perte par rapport au total versé. */
 const gainDe = (r: Resultat) => (r.valeurs.at(-1) ?? 0) / (r.verses.at(-1) || 1) - 1;
@@ -32,6 +34,7 @@ export function Rejouer() {
       </div>
       {!('refus' in r) && <DeuxMethodes c={c} s={s} />}
       <Enregistres s={s} />
+      <LienRepartition />
       <a class="carte-lien" href="#aveugle">
         <span>
           <b>Jouer à l’aveugle</b>
@@ -83,9 +86,6 @@ function ChampNombre({ id, nom, valeur, max, onChange }: { id: string; nom: stri
   );
 }
 
-/** Toujours visibles ; les autres placements sont repliés. */
-const COURANTS: readonly ClePlacement[] = ['us', 'ob', 'or', 'btc', 'ep'];
-
 function Formulaire({ c, s, r }: { c: Cours; s: Scenario; r: Resultat | Refus }) {
   const poser = (p: Partial<Scenario>) => changer({ scenario: { ...s, ...p } });
   const annees: number[] = [];
@@ -93,16 +93,6 @@ function Formulaire({ c, s, r }: { c: Cours; s: Scenario; r: Resultat | Refus })
   const signe = DEVISE[s.devise].signe;
   const total = totalParts(s.parts);
   const champ = (id: string, nom: string, v: number, max: number, recevoir: (v: number) => void) => <ChampNombre key={`${id}-${s.devise}`} id={id} nom={nom} valeur={v} max={max} onChange={recevoir} />;
-  const [autresOuverts] = useState(() => c.placements.some((k) => !COURANTS.includes(k) && (s.parts[k] ?? 0) > 0));
-  const part = (k: ClePlacement) => (
-    <div class="part" key={k}>
-      <label for={`r-${k}`}>{PLACEMENT[k].nom}</label>
-      <input type="range" id={`r-${k}`} min="0" max="100" step="5" value={s.parts[k] ?? 0} onInput={(e) => poser({ parts: { ...s.parts, [k]: e.currentTarget.valueAsNumber } })} />
-      <output class="num" for={`r-${k}`}>
-        {s.parts[k] ?? 0} %
-      </output>
-    </div>
-  );
   return (
     <form class="pile" onSubmit={(e) => e.preventDefault()}>
       <h2>Votre scénario</h2>
@@ -137,14 +127,7 @@ function Formulaire({ c, s, r }: { c: Cours; s: Scenario; r: Resultat | Refus })
         {champ('s-frais', 'Frais par an (%)', s.frais, 10, (frais) => poser({ frais }))}
       </div>
       <h3>Répartition</h3>
-      {c.placements.filter((k) => COURANTS.includes(k)).map(part)}
-      <details class="plus" open={autresOuverts}>
-        <summary>Autres placements</summary>
-        {c.placements.filter((k) => !COURANTS.includes(k)).map(part)}
-      </details>
-      <p class="pt" role="status">
-        {total === 100 ? 'Total : 100 %' : <b>{`Total : ${total} %. Il faut 100 % pour calculer.`}</b>}
-      </p>
+      <Curseurs c={c} parts={s.parts} onChange={(parts) => poser({ parts })} />
       <label class="inter">
         <input class="ui-switch" type="checkbox" role="switch" checked={s.equilibre} onChange={(e) => poser({ equilibre: e.currentTarget.checked })} />
         <span>Revenir à cette répartition chaque janvier</span>

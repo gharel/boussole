@@ -7,6 +7,7 @@ const TRACES = {
   coche: <path d="M20 6 9 17l-5-5" />,
   croix: <path d="M18 6 6 18M6 6l12 12" />,
   plus: <path d="M5 12h14M12 5v14" />,
+  etoile: <path d="m12 3 2.8 5.7 6.2.9-4.500 4.400 1.100 6.200L12 17.300 6.400 20.200l1.100-6.200L3 9.600l6.200-.9z" />,
   loupe: (
     <>
       <circle cx="11" cy="11" r="8" />
