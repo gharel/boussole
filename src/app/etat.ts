@@ -2,7 +2,7 @@
 import { computed, signal } from '@preact/signals';
 import { Cours } from '../domaine/cours.ts';
 import { ETAT_INITIAL, lireEtat, type Etat } from '../domaine/sauvegarde.ts';
-import type { CoursMensuels, JoursBitcoin } from '../domaine/types.ts';
+import type { ClePlacement, CoursMensuels, Derniers, Jours } from '../domaine/types.ts';
 import { lireAncre, type Route } from './routage';
 
 const CLE = 'boussole:etat';
@@ -19,7 +19,9 @@ export const etat = signal<Etat>(relire());
 export const route = signal<Route>(lireAncre(location.hash));
 const publies = signal<CoursMensuels | null>(null);
 export const cours = computed(() => publies.value && new Cours(publies.value));
-export const joursBitcoin = signal<JoursBitcoin | null>(null);
+/** Cours de chaque jour, pour les cryptos. */
+export const jours = signal<Partial<Record<ClePlacement, Jours>>>({});
+export const derniers = signal<Derniers | null>(null);
 export const echec = signal(false);
 
 export function changer(p: Partial<Etat>): void {
@@ -78,7 +80,15 @@ export async function chargerCours(): Promise<void> {
     publies.value = d;
   });
   echec.value = !ok;
-  if (ok) await charger<JoursBitcoin>('bitcoin-jours.json', (d) => {
-    joursBitcoin.value = d;
-  });
+  if (!ok) return;
+  await Promise.all([
+    charger<Derniers>('derniers.json', (d) => {
+      derniers.value = d;
+    }),
+    ...([['btc', 'bitcoin'], ['eth', 'ether'], ['dot', 'polkadot']] as const).map(([k, nom]) =>
+      charger<Jours>(`${nom}-jours.json`, (d) => {
+        jours.value = { ...jours.value, [k]: d };
+      }),
+    ),
+  ]);
 }

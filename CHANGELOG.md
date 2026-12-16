@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.4.0 (16 décembre 2026)
+
+- Marchés s’ouvre sur « Aujourd’hui » : bitcoin, ether, polkadot, or, argent, dollar et euro, rafraîchis à l’ouverture puis toutes les 5 minutes. Réglage pour couper le direct (spec 009).
+- Nouvelles valeurs avec leur passé : ether, polkadot, argent (métal), obligation d’État américaine, dollar, euro. Aussi dans Comparer et Rejouer.
+- Dernier taux connu des obligations d’État française et américaine.
+- Une crypto récente ouvre sur la plus longue période qu’elle remplit.
+
 ## 0.3.1 (16 décembre 2026)
 
 - Leçon sur la Nouvelle-Calédonie corrigée : les intérêts sont taxés à 12 % au total, et non 8 %.

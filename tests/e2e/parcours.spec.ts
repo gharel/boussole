@@ -35,7 +35,7 @@ test('leçon des chandeliers : cinq étapes, puis lecture au clavier', async ({ 
 test('fiche : trois devises, chandeliers, inflation absente en dollars', async ({ page }) => {
   await ouvrir(page, '#fiche/btc');
   await expect(page.getByText(/soit .*\$ ou .*XPF/).first()).toBeVisible();
-  await expect(page.getByText(/Prix du \d/)).toBeVisible();
+  await expect(page.getByText(/Prix de \d+\sh\s\d+.*en 24\sh/)).toBeVisible();
   await expect(page.getByRole('button', { name: '10 ans' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Depuis 2010' }).click();
   await expect(page.getByText(/quelques centimes/)).toBeVisible();
@@ -48,6 +48,50 @@ test('fiche : trois devises, chandeliers, inflation absente en dollars', async (
   await page.getByRole('button', { name: 'Dollar' }).click();
   await expect(page.getByRole('button', { name: 'Après inflation' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: /en dollars/ })).toBeVisible();
+});
+
+test('cours du jour : prix, rafraîchissement, coupure, panne', async ({ page, context, erreurs }) => {
+  await page.clock.install();
+  let appels = 0;
+  page.on('request', (r) => {
+    if (r.url().includes('paging_from=end')) appels++;
+  });
+  await ouvrir(page, '#marches');
+  const ligne = (nom: string) => page.locator('.jour li').filter({ has: page.locator('b', { hasText: new RegExp(`^${nom}$`) }) });
+  await expect(ligne('Bitcoin')).toContainText(/41\s121\s€/);
+  await expect(ligne('Bitcoin')).toContainText(/−1,31\s% en 24\sh/);
+  await expect(ligne('Euro')).toContainText(/1,0700\s\$/);
+  await expect(ligne('Dollar')).toContainText(/0,9346\s€/);
+  await expect(ligne('Obligation d’État États-Unis')).toContainText(/\d,\d\d\s%/);
+  expect(appels).toBe(1);
+  await page.clock.fastForward('05:00');
+  await expect.poll(() => appels).toBe(2);
+  await page.getByRole('button', { name: 'Actualiser' }).click();
+  await expect.poll(() => appels).toBe(3);
+  await page.reload();
+  await expect.poll(() => appels).toBe(4);
+  await aller(page, '#reglages');
+  await page.getByLabel('Cours du jour en direct').uncheck();
+  await aller(page, '#marches');
+  await expect(page.getByText(/Le direct est coupé/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Actualiser' })).toHaveCount(0);
+  await page.clock.fastForward('10:00');
+  expect(appels).toBe(4);
+  for (const u of ['https://community-api.coinmetrics.io/**', 'https://api.gold-api.com/**']) await context.route(u, (r) => r.abort());
+  await aller(page, '#reglages');
+  await page.getByLabel('Cours du jour en direct').check();
+  await aller(page, '#marches');
+  await expect(page.getByText(/Le direct ne répond pas/)).toBeVisible();
+  await expect(ligne('Bitcoin')).toContainText(/\d+\s\p{L}+\s20\d\d/u);
+  erreurs.length = 0;
+});
+
+test('crypto récente : périodes possibles seulement', async ({ page }) => {
+  await ouvrir(page, '#fiche/dot');
+  await expect(page.getByRole('button', { name: '5 ans', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: '10 ans', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Depuis 2020' }).click();
+  await expect(page.getByText(/Les cours commencent en août 2020/)).toBeVisible();
 });
 
 test('comparer : 2 à 4 placements, adresse partagée, retour à l’écran précédent', async ({ page }) => {
@@ -91,7 +135,7 @@ test('lexique et réglages : recherche, export, import, effacement', async ({ pa
 test('hors ligne : l’appli et les derniers cours restent là', async ({ page, context }) => {
   await ouvrir(page, '#marches');
   await page.evaluate(() => navigator.serviceWorker.ready);
-  await expect.poll(() => page.evaluate(async () => (await (await caches.open('boussole-cours')).keys()).length)).toBe(2);
+  await expect.poll(() => page.evaluate(async () => (await (await caches.open('boussole-cours')).keys()).length)).toBe(5);
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByText(/Dernier mois/)).toBeVisible();

@@ -1,7 +1,7 @@
 /* Marque, puis couleurs de données : une par placement, toujours avec son nom */
-:root{--marque:oklch(0.5 0.102 92);--marque-sombre:oklch(0.8 0.14 92);--us:#065bb5;--btc:#e8651d;--fr:#00806a;--or:#7e5403;--ob:#900b69;--ep:#4f9f77}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--us:#338ced;--btc:#e76624;--fr:#00a888;--or:#d28e05;--ob:#e24d8b;--ep:#0aac23}}
-:root[data-theme=dark]{--us:#338ced;--btc:#e76624;--fr:#00a888;--or:#d28e05;--ob:#e24d8b;--ep:#0aac23}
+:root{--marque:oklch(0.5 0.102 92);--marque-sombre:oklch(0.8 0.14 92);--us:#065bb5;--btc:#e8651d;--fr:#00806a;--or:#7e5403;--ob:#900b69;--ep:#4f9f77;--obus:#c52b4e;--ag:#37464f;--eth:#0694ab;--dot:#dd5ec1;--dol:#3c4000;--eu:#ab6202}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--us:#338ced;--btc:#e76624;--fr:#00a888;--or:#d28e05;--ob:#e24d8b;--ep:#0aac23;--obus:#ab4544;--ag:#9daec1;--eth:#20e2f7;--dot:#af0091;--dol:#96e795;--eu:#fcc133}}
+:root[data-theme=dark]{--us:#338ced;--btc:#e76624;--fr:#00a888;--or:#d28e05;--ob:#e24d8b;--ep:#0aac23;--obus:#ab4544;--ag:#9daec1;--eth:#20e2f7;--dot:#af0091;--dol:#96e795;--eu:#fcc133}
 *{box-sizing:border-box}
 body{margin:0;line-height:1.5}
 h1{font-size:24px;font-weight:600;letter-spacing:-.025em;line-height:1.2;margin:0}
@@ -218,4 +218,15 @@ dialog.dialogue::backdrop{background:rgb(0 0 0 / .45)}
   .tab table{font-size:13px}
   .tab th,.tab td{padding-inline:4px}
   .tab th:first-child{padding-left:0}
+}
+
+/* Cours du jour */
+.jour{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.jour .rang{justify-content:space-between}
+.jour .rang p{flex:1 1 180px}
+.jour .v{text-align:right;display:grid;flex:none}
+@media(min-width:900px){
+  .jour .liste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .jour .liste li:nth-child(2){border-top:0}
+  .jour .liste li:nth-child(even){border-left:1px solid var(--border)}
 }

@@ -67,8 +67,8 @@ export function Comparer({ adresse }: { adresse: Comparaison | null }) {
           const on = cles.includes(k);
           return (
             <button key={k} class="puce" type="button" aria-label={PLACEMENT[k].nom} aria-pressed={on} disabled={on ? cles.length < 3 : cles.length > 3} onClick={() => {
-                // Le bitcoin ajouté sur 20 ans commencerait à quelques centimes : la période passe à 10 ans.
-                const court = k === 'btc' && !on && x.periode === 20;
+                // Bitcoin et ether ajoutés sur 20 ans commenceraient presque à zéro : la période passe à 10 ans.
+                const court = (k === 'btc' || k === 'eth') && !on && x.periode === 20;
                 setRaccourci(court);
                 choisir({ cles: c.placements.filter((y) => (y === k ? !on : cles.includes(y))), ...(court ? { periode: 10 as const } : {}) });
               }}
@@ -86,11 +86,11 @@ export function Comparer({ adresse }: { adresse: Comparaison | null }) {
         </h2>
         {retarde && (
           <p class="att pt">
-            Le départ est avancé au premier cours de ce placement : {PLACEMENT[retarde.k].nom}.{retarde.k === 'btc' && ' Presque tout son gain vient de ses premières années.'}
+            Le départ est avancé au premier cours de ce placement : {PLACEMENT[retarde.k].nom}.{(retarde.k === 'btc' || retarde.k === 'eth') && ' Presque tout son gain vient de ses premières années.'}
           </p>
         )}
         {sansDividendes && <p class="att pt">L’indice français ne compte pas les dividendes. Ceux des actions américaines sont donc retirés aussi.</p>}
-        {raccourci && x.periode === 10 && <p class="att pt">La période passe à 10 ans. Avant, un bitcoin valait très peu : son gain cacherait tout le reste.</p>}
+        {raccourci && x.periode === 10 && <p class="att pt">La période passe à 10 ans. Avant, cette crypto valait très peu : son gain cacherait tout le reste.</p>}
         {ecrase && (
           <div class="rang">
             <p class="pt">{log ? 'Échelle logarithmique : une même hauteur multiplie la somme par le même nombre.' : 'Une courbe monte si haut que les autres semblent plates.'}</p>

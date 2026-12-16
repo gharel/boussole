@@ -1,6 +1,6 @@
 # Boussole
 
-Comprendre les placements (actions, obligations, or, bitcoin, épargne) avec 20 ans de vrais cours. Application web gratuite, en français, installable, sans compte.
+Comprendre les placements (actions, obligations, or et argent, cryptos, devises, épargne) avec 20 ans de vrais cours et les prix du jour. Application web gratuite, en français, installable, sans compte.
 
 **https://gharel.github.io/boussole/**
 
@@ -26,4 +26,4 @@ Node 24.
 
 ## Licences
 
-Le code est sous licence MIT. **Les données gardent la licence de leur source** : voir [docs/SOURCES.md](docs/SOURCES.md). Celles du bitcoin (Coin Metrics, CC BY-NC 4.0) interdisent l’usage commercial.
+Le code est sous licence MIT. **Les données gardent la licence de leur source** : voir [docs/SOURCES.md](docs/SOURCES.md). Celles des cryptos et de l’euro du jour (Coin Metrics, CC BY-NC 4.0) interdisent l’usage commercial.

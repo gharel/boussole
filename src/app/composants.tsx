@@ -4,7 +4,7 @@ import type { Cours } from '../domaine/cours.ts';
 import { DEVISE, duree, pourcent, somme } from '../domaine/format.ts';
 import { departs, type Mesures as TMesures } from '../domaine/mesures.ts';
 import type { Etat } from '../domaine/sauvegarde.ts';
-import { DEVISES, PERIODES, type ClePlacement, type Periode } from '../domaine/types.ts';
+import { DEVISES, PERIODES, type ClePlacement } from '../domaine/types.ts';
 import { LIRE, type Lecture } from '../donnees/lire.ts';
 import { changer, etat, route } from './etat';
 import { Icone } from './icones';
@@ -79,9 +79,6 @@ export function Affichage({ reglages, valeurs = etat.value, onChange = changer }
     </details>
   );
 }
-
-/** Le bitcoin commence à quelques centimes en 2010 : « 20 ans » en montre 10, sauf demande (spec 008). */
-export const periodePour = (k: ClePlacement, p: Periode): Periode => (k === 'btc' && p === 20 ? 10 : p);
 
 const DUREES = [1, 5, 10] as const;
 

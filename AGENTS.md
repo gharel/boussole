@@ -6,11 +6,11 @@ Les demandes explicites de l’utilisateur priment sur ce document.
 
 ## État
 
-16 décembre 2026 : plan, specs et maquette validés ; 0.3.1 codée (specs 001 à 006 et 008 ; 007 retirée), dépôt public `gharel/boussole`, publié sur gharel.github.io/boussole.
+16 décembre 2026 : plan, specs et maquette validés ; 0.4.0 codée (specs 001 à 006, 008 et 009 parties A et B ; 007 retirée), dépôt public `gharel/boussole`, publié sur gharel.github.io/boussole.
 
 ## Le produit
 
-Application web installable, en français, gratuite, sans compte : leçons courtes, vrais cours sur 20 ans (actions, obligations, or, crypto, épargne), comparaison et scénarios rejoués dans le passé.
+Application web installable, en français, gratuite, sans compte : leçons courtes, vrais cours sur 20 ans (actions, obligations, or et argent, cryptos, devises, épargne), cours du jour, comparaison et scénarios rejoués dans le passé.
 
 ## Règles
 
@@ -23,11 +23,12 @@ Application web installable, en français, gratuite, sans compte : leçons court
 - **Design** : `perso/design.md`, socle copié sans modification, Inter, marque moutarde (teinte 92). Une couleur fixe par placement, toujours avec son nom ; gain et perte avec un signe. Toute nouvelle couleur de placement : contraste d’au moins 3 et écart vérifié pour les daltoniens.
 - **Icône** : `docs/identite/boussole.svg` (3b, « Nord et sud »), une seule source.
 - **Textes** : vouvoiement, phrases courtes, typographie française, espaces insécables avant `: ; ! ? %` et `€`, ni emoji ni tiret cadratin.
-- **Bitcoin** : jamais « 20 ans » par défaut, son départ à quelques centimes trompe (spec 008).
+- **Série plus courte que la période** : `Cours.periodePour` ouvre sur la plus longue période remplie. Jamais « 20 ans » par défaut pour le bitcoin, son départ à quelques centimes trompe (spec 008).
+- **Cours du jour** (spec 009) : `src/app/direct.ts`. Toujours avec son heure ou sa date. Aucune action ni ETF : pas de source gratuite qui autorise la rediffusion (Finnhub, Kraken et Coinbase écartés, voir `docs/SOURCES.md`).
 - **Leçons pratiques** (« Se lancer ») : une règle de droit ou d’impôt a une source officielle lue et une date ; sinon, l’écrire comme une question à poser.
 - **Leçons** : règles FALC de la spec 004. Ne jamais écrire « certifié FALC » sans relecture par des personnes concernées.
 - **Graphiques** : courbe pour suivre, chandeliers (bougies) pour le début, la fin, le plus haut et le plus bas. Pas de graphique empilé (refusé). Une bougie calculée sur des moyennes mensuelles le dit ; ne jamais inventer un plus haut ou un plus bas. Chaque graphique a son « Comment lire ce graphique ».
-- **Données personnelles** : sur l’appareil seulement ; aucun service tiers appelé depuis l’appareil.
+- **Données personnelles** : sur l’appareil seulement. Seuls services appelés depuis l’appareil, à la demande de l’utilisateur : Coin Metrics et gold-api.com, sans identifiant, avec un réglage pour couper. Les tests e2e les simulent (`tests/e2e/outils.ts`).
 - **Specs** : une fonctionnalité nouvelle = un fichier validé avant le code.
 - **Tests muets** : navigateur lancé avec `--mute-audio`.
 

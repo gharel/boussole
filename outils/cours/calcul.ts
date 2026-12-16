@@ -1,5 +1,5 @@
 // Lecture des sources, contrôles et séries mensuelles (spec 001). Aucune entrée ni sortie ici : tout se teste.
-import type { CleSerie, CoursMensuels, JoursBitcoin } from '../../src/domaine/types.ts';
+import type { CleSerie, CoursMensuels, Derniers, Jours } from '../../src/domaine/types.ts';
 
 /** Une source nettoyée : [date, valeur…], la date en AAAA-MM ou AAAA-MM-JJ. */
 export type Lignes = [date: string, ...valeurs: (number | null)[]][];
@@ -94,6 +94,10 @@ export interface Sources {
   depot: Lignes; // jours, % par an
   prixFrance: Lignes;
   bitcoin: Lignes; // jours, dollars
+  ether: Lignes;
+  polkadot: Lignes;
+  argent: Lignes; // mois, dollars
+  tauxUS: Lignes; // jours ouvrés, % par an
 }
 
 const arrondi = (x: number | null, chiffres = 6): number | null => (x === null || !Number.isFinite(x) ? null : Number(x.toPrecision(chiffres)));
@@ -104,8 +108,12 @@ export function calculer(s: Sources, aujourdhui: string): CoursMensuels {
   const change = moyennes(s.change);
   const depot = moyennes(s.depot);
   const btc = moyennes(s.bitcoin);
+  const eth = moyennes(s.ether);
+  const dot = moyennes(s.polkadot);
+  const tauxUS = moyennes(s.tauxUS);
   const simple = (l: Lignes) => new Map(l.map(([m, v]) => [m, v ?? null]));
   const or = simple(s.or);
+  const ag = simple(s.argent);
   const fr = simple(s.actionsFrance);
   const taux = simple(s.tauxFrance);
   const prix = simple(s.prixFrance);
@@ -116,12 +124,13 @@ export function calculer(s: Sources, aujourdhui: string): CoursMensuels {
   const mois: string[] = [];
   for (let m = DEPUIS; m < moisCourant; m = moisSuivant(m)) mois.push(m);
 
-  const o: Record<Exclude<CleSerie, 'me'>, (number | null)[]> = { us: [], usp: [], fr: [], or: [], ob: [], btc: [], ep: [], prix: [], fx: [] };
+  const o: Record<Exclude<CleSerie, 'me'>, (number | null)[]> = { us: [], usp: [], fr: [], or: [], ag: [], ob: [], obus: [], btc: [], eth: [], dot: [], dol: [], eu: [], ep: [], prix: [], fx: [] };
   let us: number | null = 1;
   let ob: number | null = 1;
+  let obus: number | null = 1;
   let ep: number | null = 1;
   let dividende = 0;
-  let avant: { p: number | null; t: number | null; d: number | null } | null = null;
+  let avant: { p: number | null; t: number | null; tus: number | null; d: number | null } | null = null;
   for (const m of mois) {
     const fx = change.get(m) ?? null;
     const a = sp.get(m);
@@ -129,19 +138,27 @@ export function calculer(s: Sources, aujourdhui: string): CoursMensuels {
     // Dividende pas encore publié : la dernière valeur connue est reprise.
     dividende = a?.d || dividende;
     const t = taux.get(m) ?? null;
+    const tus = tauxUS.get(m) ?? null;
     if (avant) {
       us = us !== null && p !== null && avant.p ? us * ((p + dividende / 12) / avant.p) : null;
       ob = ob !== null && t !== null && avant.t !== null ? ob * moisObligation(avant.t / 100, t / 100) : null;
+      obus = obus !== null && tus !== null && avant.tus !== null ? obus * moisObligation(avant.tus / 100, tus / 100) : null;
       ep = ep !== null && avant.d !== null ? ep * (1 + avant.d / 1200) : null;
     }
-    avant = { p, t, d: depot.get(m) ?? null };
+    avant = { p, t, tus, d: depot.get(m) ?? null };
     const enEuros = (v: number | null | undefined) => (v === null || v === undefined || fx === null ? null : v / fx);
     o.us.push(enEuros(us));
     o.usp.push(enEuros(p));
     o.fr.push(fr.get(m) ?? null);
     o.or.push(enEuros(or.get(m)));
     o.ob.push(ob);
+    o.ag.push(enEuros(ag.get(m)));
+    o.obus.push(enEuros(obus));
     o.btc.push(enEuros(btc.get(m)));
+    o.eth.push(enEuros(eth.get(m)));
+    o.dot.push(enEuros(dot.get(m)));
+    o.dol.push(enEuros(1));
+    o.eu.push(fx === null ? null : 1);
     o.ep.push(ep);
     o.prix.push(prix.get(m) ?? null);
     o.fx.push(fx);
@@ -150,15 +167,15 @@ export function calculer(s: Sources, aujourdhui: string): CoursMensuels {
   return { debut: DEPUIS, series };
 }
 
-/** Cours quotidiens du bitcoin, en dollars et en euros (le week-end garde le taux du vendredi). */
-export function joursBitcoin(s: Pick<Sources, 'bitcoin' | 'change'>): JoursBitcoin {
-  const debut = s.bitcoin[0]?.[0] ?? '';
+/** Cours quotidiens d’une crypto, en dollars et en euros (le week-end garde le taux du vendredi). */
+export function jours(cours: Lignes, change: Lignes): Jours {
+  const debut = cours[0]?.[0] ?? '';
   const usd: number[] = [];
   const eur: number[] = [];
   let i = 0;
   let fx = 1;
-  for (const [jour, v] of s.bitcoin) {
-    for (let c = s.change[i]; c && c[0] <= jour; c = s.change[i]) {
+  for (const [jour, v] of cours) {
+    for (let c = change[i]; c && c[0] <= jour; c = change[i]) {
       fx = c[1] ?? fx;
       i++;
     }
@@ -166,4 +183,13 @@ export function joursBitcoin(s: Pick<Sources, 'bitcoin' | 'change'>): JoursBitco
     eur.push(arrondi((v ?? 0) / fx, 5) ?? 0);
   }
   return { debut, usd, eur };
+}
+
+/** Dernières valeurs publiées : changes et taux d’État. */
+export function derniers(s: Pick<Sources, 'change' | 'tauxUS' | 'tauxFrance'>): Derniers {
+  const fin = (l: Lignes) => {
+    const d = l.findLast((x) => x[1] !== null);
+    return { date: d?.[0] ?? '', valeur: d?.[1] ?? 0 };
+  };
+  return { change: fin(s.change), obus: fin(s.tauxUS), ob: fin(s.tauxFrance) };
 }

@@ -46,6 +46,13 @@ export function duree(mois: number | null): string {
 /** « 15 décembre 2026 », « 1er mai 2026 ». */
 export const dateJour = (d: Date): string => `${d.getUTCDate() === 1 ? '1er' : d.getUTCDate()} ${nomMois(d.getUTCMonth())} ${d.getUTCFullYear()}`;
 
+/** Heure de l’appareil : « 23 h 04 », avec la date si ce n’est pas aujourd’hui. */
+export function heure(t: number, maintenant = Date.now()): string {
+  const d = new Date(t);
+  const h = `${d.getHours()}${NBSP}h${NBSP}${String(d.getMinutes()).padStart(2, '0')}`;
+  return d.toDateString() === new Date(maintenant).toDateString() ? h : `${h}, le ${d.getDate() === 1 ? '1er' : d.getDate()} ${nomMois(d.getMonth())}`;
+}
+
 /** Nombre saisi avec une virgule ou un point ; null s’il est illisible ou hors bornes. */
 export function lireNombre(t: string, max: number): number | null {
   const s = t.replace(/\s/g, '').replace(',', '.');

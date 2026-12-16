@@ -17,6 +17,8 @@ export interface Etat {
   /** Leçons dont toutes les questions ont reçu une bonne réponse. */
   faites: string[];
   accueilVu: boolean;
+  /** Cours du jour demandés à Coin Metrics et gold-api.com. */
+  direct: boolean;
   /** Scénario affiché dans Rejouer, et scénarios enregistrés. */
   scenario: Scenario;
   scenarios: ScenarioNomme[];
@@ -32,6 +34,7 @@ export const ETAT_INITIAL: Etat = {
   comparaison: ['us', 'ob', 'or'],
   faites: [],
   accueilVu: false,
+  direct: true,
   scenario: SCENARIO_INITIAL,
   scenarios: [],
 };
@@ -72,6 +75,7 @@ export function lireEtat(brut: unknown): Etat {
     comparaison: comparaison.length >= 2 ? comparaison : d.comparaison,
     faites: Array.isArray(b['faites']) ? [...new Set(b['faites'].filter((x): x is string => typeof x === 'string' && x.length < 40))].slice(0, 100) : [],
     accueilVu: b['accueilVu'] === true,
+    direct: b['direct'] !== false,
     scenario: lireScenario(b['scenario']) ?? d.scenario,
     scenarios: Array.isArray(b['scenarios'])
       ? b['scenarios'].slice(0, 20).flatMap((x: unknown) => {

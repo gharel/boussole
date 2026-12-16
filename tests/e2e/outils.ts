@@ -1,11 +1,22 @@
 import AxeBuilder from '@axe-core/playwright';
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type BrowserContext, type Page } from '@playwright/test';
 import { LECONS } from '../../src/donnees/lecons';
+
+/** Aucun test n’appelle les vrais services : réponses figées du cours du jour. */
+export async function simulerDirect(context: BrowserContext): Promise<void> {
+  await context.route('https://community-api.coinmetrics.io/**', (r) => {
+    const hier = r.request().url().includes('start_time');
+    const data = Object.entries(hier ? { btc: 45000, dot: 0.55, eth: 1400, eur: 1.08 } : { btc: 44000, dot: 0.54, eth: 1375, eur: 1.07 }).map(([asset, v]) => ({ asset, time: new Date(Date.now() - (hier ? 864e5 : 0)).toISOString(), ReferenceRateUSD: String(v) }));
+    return r.fulfill({ json: { data }, headers: { 'access-control-allow-origin': '*' } });
+  });
+  await context.route('https://api.gold-api.com/**', (r) => r.fulfill({ json: { currency: 'USD', price: r.request().url().endsWith('XAU') ? 3657.28 : 42.08, updatedAt: new Date().toISOString() }, headers: { 'access-control-allow-origin': '*' } }));
+}
 
 /** Échoue sur toute erreur JavaScript ou console pendant le test. */
 export const test = base.extend<{ erreurs: string[] }>({
   erreurs: [
-    async ({ page }, use) => {
+    async ({ page, context }, use) => {
+      await simulerDirect(context);
       const erreurs: string[] = [];
       page.on('pageerror', (e) => erreurs.push(e.message));
       page.on('console', (m) => {
@@ -19,7 +30,7 @@ export const test = base.extend<{ erreurs: string[] }>({
 });
 export { expect };
 
-export const ECRANS = ['#apprendre', '#marches', '#fiche/us', '#fiche/btc', '#fiche/or', '#fiche/ob', '#fiche/ep', '#fiche/rien', '#comparer', '#comparer/us-ob-or-btc/10/xpf/baisses/reel', '#rejouer', '#aveugle', '#lexique', '#reglages', '#sources', ...LECONS.map((l) => `#lecon/${l.id}`)];
+export const ECRANS = ['#apprendre', '#marches', '#fiche/us', '#fiche/btc', '#fiche/or', '#fiche/ob', '#fiche/obus', '#fiche/ag', '#fiche/eth', '#fiche/dot', '#fiche/dol', '#fiche/eu', '#fiche/ep', '#fiche/rien', '#comparer', '#comparer/us-ob-or-btc/10/xpf/baisses/reel', '#comparer/obus-eth-dot-dol/5/xpf/valeur', '#rejouer', '#aveugle', '#lexique', '#reglages', '#sources', ...LECONS.map((l) => `#lecon/${l.id}`)];
 export const TAILLES = [
   { width: 320, height: 640 },
   { width: 390, height: 844 },

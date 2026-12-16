@@ -1,10 +1,12 @@
 import { useState } from 'preact/hooks';
-import { Affichage, Choix, Choisir, Lire, Mesures, periodePour, Pied, Reglages, Retour, SiJeGarde } from '../app/composants';
-import { cours, etat, joursBitcoin } from '../app/etat';
+import { Affichage, Choix, Choisir, Lire, Mesures, Pied, Reglages, Retour, SiJeGarde } from '../app/composants';
+import { actualiserDirect, cotes, suivi } from '../app/direct';
+import { cours, derniers, etat, jours } from '../app/etat';
 import { MOTS, Phrase } from '../app/Mots';
 import { bougiesJour, bougiesMois, type PasBougie } from '../domaine/bougies.ts';
 import { dernierJour, rebaser, type Cours, type Trois } from '../domaine/cours.ts';
-import { dateJour, DEVISE, nombre, pourcent, somme, sommeAxe } from '../domaine/format.ts';
+import { prixDirect } from '../domaine/direct.ts';
+import { dateJour, DEVISE, heure, nombre, nomMois, pourcent, somme, sommeAxe } from '../domaine/format.ts';
 import { reperer } from '../domaine/mots.ts';
 import { DEVISES, PERIODES, type ClePlacement, type Devise } from '../domaine/types.ts';
 import { couleur, FAMILLES, PLACEMENT } from '../donnees/placements.ts';
@@ -12,12 +14,93 @@ import { REPERES } from '../donnees/reperes.ts';
 import { Chandeliers } from '../graphiques/Chandeliers';
 import { Courbe } from '../graphiques/Courbe';
 
-/** Prix d’une unité : le dernier jour connu pour le bitcoin, sinon la moyenne du dernier mois. */
-function prixActuel(c: Cours, k: ClePlacement): { trois: Trois; quand: string } {
-  const jour = k === 'btc' && joursBitcoin.value ? dernierJour(joursBitcoin.value) : null;
-  if (jour) return { trois: jour.prix, quand: `Prix du ${dateJour(jour.date)}` };
+/** Une monnaie ne se lit pas dans elle-même : le dollar passe en euros, l’euro en dollars (le XPF le suit). */
+const devisePour = (k: ClePlacement, d: Devise): Devise => (k === 'eu' ? 'usd' : k === 'dol' && d === 'usd' ? 'eur' : d);
+
+/** Prix d’une unité. Une monnaie garde 4 décimales, et 2 en XPF ; l’argent garde ses centimes. */
+const prixUnite = (k: ClePlacement, v: number, d: Devise) => (PLACEMENT[k].famille === 'Devises' ? `${nombre(v, d === 'xpf' ? 2 : 4)} ${DEVISE[d].signe}` : k === 'ag' && d !== 'xpf' ? `${nombre(v, 2)} ${DEVISE[d].signe}` : somme(v, d));
+
+/** Le prix dans les autres devises. Pour une monnaie, la sienne est inutile. */
+const autresPrix = (k: ClePlacement, t: Trois, d: Devise) =>
+  DEVISES.filter((x) => x !== d && !(k === 'dol' && x === 'usd') && !(k === 'eu' && x === 'eur'))
+    .map((x) => prixUnite(k, t[x], x))
+    .join(' ou ');
+
+/** Prix d’une unité : en direct, sinon le dernier jour connu (cryptos), sinon la moyenne du dernier mois. */
+function prixActuel(c: Cours, k: ClePlacement, d: Devise): { trois: Trois; date: string; quand: string; variation: number | null } {
+  const direct = prixDirect(cotes.value, k, d, derniers.value?.change.valeur ?? 0);
+  if (direct) return { trois: direct.trois, date: heure(direct.quand), quand: `Prix de ${heure(direct.quand)}`, variation: direct.variation };
+  const serie = jours.value[k];
+  const jour = serie ? dernierJour(serie) : null;
+  if (jour) return { trois: jour.prix, date: dateJour(jour.date), quand: `Prix du ${dateJour(jour.date)}`, variation: null };
+  const change = derniers.value?.change;
+  if (change && (k === 'dol' || k === 'eu')) {
+    const eur = k === 'eu' ? 1 : 1 / change.valeur;
+    return { trois: { usd: eur * change.valeur, eur, xpf: eur * c.taux('xpf', 0) }, date: dateTaux(change.date), quand: `Taux du ${dateTaux(change.date)}`, variation: null };
+  }
   const fin = c.dernier(k);
-  return { trois: c.troisDevises(c.brut(k)[fin] ?? 0, fin), quand: `Prix moyen de ${c.date(fin)}` };
+  return { trois: c.troisDevises(c.brut(k)[fin] ?? 0, fin), date: `moyenne, ${c.date(fin)}`, quand: `Prix moyen de ${c.date(fin)}`, variation: null };
+}
+
+/** « 14 décembre 2026 » ou « novembre 2026 ». */
+const dateTaux = (d: string) => (d.length > 7 ? dateJour(new Date(d)) : `${nomMois(Number(d.slice(5, 7)) - 1)} ${d.slice(0, 4)}`);
+const tauxDe = (k: ClePlacement) => (k === 'ob' || k === 'obus' ? (derniers.value?.[k] ?? null) : null);
+
+/** « Aujourd’hui » : le dernier prix de tout ce qui en a un, et les taux d’État (spec 009). */
+function Aujourdhui({ c }: { c: Cours }) {
+  const [message, setMessage] = useState('');
+  const { direct, devise } = etat.value;
+  const actualiser = async () => {
+    setMessage('Recherche des derniers prix…');
+    await actualiserDirect();
+    setMessage(suivi.value === 'ok' ? 'Les prix sont à jour.' : 'Pas de réponse. Les prix affichés sont les derniers connus.');
+  };
+  const ligne = (k: ClePlacement) => {
+    const d = devisePour(k, devise);
+    const p = PLACEMENT[k];
+    const taux = tauxDe(k);
+    if (!p.unite && !taux) return null;
+    const prix = prixActuel(c, k, d);
+    return (
+      <li key={k}>
+        <a href={`#fiche/${k}`}>
+          <span class="corps">
+            <b>{p.nom}</b>
+            <span class="att pt">{taux ? 'Taux par an, sur 10 ans' : `${k === 'or' || k === 'ag' ? 'l’once, ' : ''}soit ${autresPrix(k, prix.trois, d)}`}</span>
+          </span>
+          <span class="v num">
+            <b>{taux ? `${nombre(taux.valeur, 2)} %` : prixUnite(k, prix.trois[d], d)}</b>
+            <span class="att pt">{taux ? dateTaux(taux.date) : prix.variation === null ? prix.date : `${pourcent(prix.variation, 2)} en 24 h`}</span>
+          </span>
+        </a>
+      </li>
+    );
+  };
+  const heures = Object.values(cotes.value).map((x) => x.quand);
+  const etatDirect = !direct
+    ? 'Le direct est coupé dans les Réglages. Voici les derniers prix publiés.'
+    : heures.length
+      ? `Prix de ${heure(Math.max(...heures))}. Mise à jour toutes les 5 minutes.`
+      : suivi.value === 'echec'
+        ? 'Le direct ne répond pas. Voici les derniers prix publiés.'
+        : 'Derniers prix publiés. Recherche des prix du jour…';
+  return (
+    <section class="jour">
+      <h2>Aujourd’hui</h2>
+      <div class="rang">
+        <p class="att pt">{etatDirect}</p>
+        {direct && (
+          <button type="button" class="ui-btn ui-btn--outline ui-btn--sm" onClick={() => void actualiser()}>
+            Actualiser
+          </button>
+        )}
+      </div>
+      <p class="cache" role="status">
+        {message}
+      </p>
+      <ul class="liste">{[...c.placements.filter((k) => !tauxDe(k)), ...c.placements.filter(tauxDe)].map(ligne)}</ul>
+    </section>
+  );
 }
 
 /** « soit 992 $ ou 106 960 XPF » : les deux autres devises. */
@@ -35,14 +118,18 @@ const finale = (c: Cours, k: ClePlacement, d: Devise, total: number): Trois => {
 export function Marches() {
   const c = cours.value;
   if (!c) return null;
-  const { periode, devise, reel } = etat.value;
+  const { periode, reel, devise: choisie } = etat.value;
   const fin = c.fin;
-  const base = somme(DEVISE[devise].base, devise);
   return (
     <>
       <div class="tete">
         <h1 tabIndex={-1}>Marchés</h1>
-        <p class="att">Le gain sur la période, et ce qui restait de {base} au pire moment. Dernier mois : {c.date(fin)}.</p>
+        <p class="att">Les prix du jour, puis ce qu’ils ont donné sur plusieurs années.</p>
+      </div>
+      <Aujourdhui c={c} />
+      <div class="tete">
+        <h2>Sur plusieurs années</h2>
+        <p class="att">Le gain sur la période, et ce qui restait de {somme(DEVISE[choisie].base, choisie)} au pire moment. Dernier mois : {c.date(fin)}.</p>
       </div>
       <div>
         <Reglages reglages={['periode']} />
@@ -54,14 +141,15 @@ export function Marches() {
           if (!cles.length) return null;
           return (
             <section class="pile" key={f}>
-              <h2>{f}</h2>
+              <h3>{f}</h3>
               <ul class="liste">
                 {cles.map((k) => {
                   const p = PLACEMENT[k];
-                  const duree = periodePour(k, periode);
+                  const devise = devisePour(k, choisie);
+                  const base = somme(DEVISE[devise].base, devise);
+                  const duree = c.periodePour(k, periode);
                   const m = c.mesurer(c.fenetre(k, duree, devise, reel));
-                  const prix = p.unite ? prixActuel(c, k) : null;
-                  const trois = prix?.trois ?? finale(c, k, devise, m.total);
+                  const trois = finale(c, k, devise, m.total);
                   return (
                     <li key={k}>
                       <a class="ligne" href={`#fiche/${k}`}>
@@ -84,10 +172,9 @@ export function Marches() {
                             Au pire moment : {somme(DEVISE[devise].base * (1 + m.pireBaisse), devise)} ({pourcent(m.pireBaisse, 0)})
                           </span>
                           <span>
-                            {prix ? `${p.unite} : ${somme(trois[devise], devise)}` : `${base} ${reel && devise !== 'usd' ? 'valent, sans la hausse des prix,' : 'valent'} ${somme(trois[devise], devise)}`}
-                            {(prix || !reel || devise === 'usd') && <span class="att">, {autres(trois, devise)}</span>}
+                            {base} {reel && devise !== 'usd' ? 'valent, sans la hausse des prix,' : 'valent'} {somme(trois[devise], devise)}
+                            {(!reel || devise === 'usd') && <span class="att">, {autres(trois, devise)}</span>}
                           </span>
-                          {prix && k === 'btc' && <span class="att">{prix.quand}</span>}
                         </span>
                       </a>
                     </li>
@@ -121,23 +208,26 @@ export function Fiche({ id }: { id: string }) {
 }
 
 function FicheConnue({ c, k }: { c: Cours; k: ClePlacement }) {
-  const { devise, reel, log, graphique } = etat.value;
+  const { reel, log, graphique } = etat.value;
+  const devise = devisePour(k, etat.value.devise);
   const [tout, setTout] = useState(false);
-  const periode = tout ? etat.value.periode : periodePour(k, etat.value.periode);
+  const periode = tout ? etat.value.periode : c.periodePour(k, etat.value.periode);
   const p = PLACEMENT[k];
   const w = c.fenetre(k, periode, devise, reel);
   const m = c.mesurer(w);
   const quand = c.date(w.x0);
   const base = DEVISE[devise].base;
   const bougies = graphique === 'chandeliers';
-  // Les vrais cours de chaque jour existent pour le bitcoin, avant inflation.
-  const jours = k === 'btc' && (!reel || devise === 'usd') ? joursBitcoin.value : null;
-  const pas: PasBougie = periode === 20 ? 'an' : periode === 1 && jours ? 'semaine' : 'trimestre';
+  // Les vrais cours de chaque jour existent pour les cryptos, avant inflation.
+  const quotidiens = !reel || devise === 'usd' ? (jours.value[k] ?? null) : null;
+  const pas: PasBougie = periode === 20 ? 'an' : periode === 1 && quotidiens ? 'semaine' : 'trimestre';
   const titre = bougies && p.unite ? `Prix de ${p.unite}, en ${{ usd: 'dollars', eur: 'euros', xpf: 'XPF' }[devise]}` : `${somme(base, devise)} placés en ${quand}`;
   const format = (v: number) => somme(v, devise);
   const formatAxe = (v: number) => sommeAxe(v, devise);
   const fin = c.dernier(k);
-  const prix = p.unite ? prixActuel(c, k) : null;
+  const prix = p.unite ? prixActuel(c, k, devise) : null;
+  const taux = tauxDe(k);
+  const ans = (fin - c.premier(k)) / 12;
   const trois = finale(c, k, devise, m.total);
   const apres = reel && devise !== 'usd';
   const reperes = REPERES.map((r) => ({ ...r, rang: c.rang(r.annee, r.mois) - w.x0 }))
@@ -146,11 +236,11 @@ function FicheConnue({ c, k }: { c: Cours; k: ClePlacement }) {
   const textes = reperer([p.quoi, p.gain, p.risque, p.frais], MOTS);
 
   const dessinBougies = () => {
-    if (!jours) return bougiesMois(p.unite ? w.valeurs : rebaser(w.valeurs, base), w.x0, pas === 'an' ? 'an' : 'trimestre', c);
+    if (!quotidiens) return bougiesMois(p.unite ? w.valeurs : rebaser(w.valeurs, base), w.x0, pas === 'an' ? 'an' : 'trimestre', c);
     const suivant = w.x0 + 1;
     const depuis = `${c.annee(suivant)}-${String(c.mois(suivant) + 1).padStart(2, '0')}-01`;
-    const v = devise === 'usd' ? jours.usd : devise === 'xpf' ? jours.eur.map((x) => x * c.taux('xpf', 0)) : jours.eur;
-    return bougiesJour(v, jours.debut, depuis, pas);
+    const v = devise === 'usd' ? quotidiens.usd : devise === 'xpf' ? quotidiens.eur.map((x) => x * c.taux('xpf', 0)) : quotidiens.eur;
+    return bougiesJour(v, quotidiens.debut, depuis, pas);
   };
 
   return (
@@ -163,13 +253,22 @@ function FicheConnue({ c, k }: { c: Cours; k: ClePlacement }) {
       <div class="tete">
         {prix && (
           <p>
-            <span class="prix-net">{somme(prix.trois[devise], devise)}</span> <span class="att">{autres(prix.trois, devise)}</span>
+            <span class="prix-net">{prixUnite(k, prix.trois[devise], devise)}</span> <span class="att">soit {autresPrix(k, prix.trois, devise)}</span>
             <br />
             <span class="att pt">
-              {prix.quand}, pour {p.unite}.{k === 'or' && ` Soit ${somme(prix.trois[devise] / 31.1034768, devise)} le gramme.`}
+              {prix.quand}, pour {p.unite}.{prix.variation !== null && ` ${pourcent(prix.variation, 2)} en 24 h.`}
+              {(k === 'or' || k === 'ag') && ` Soit ${somme(prix.trois[devise] / 31.1034768, devise)} le gramme.`}
             </span>
           </p>
         )}
+        {taux && (
+          <p>
+            <span class="prix-net">{nombre(taux.valeur, 2)} %</span> <span class="att">par an</span>
+            <br />
+            <span class="att pt">Taux d’un prêt de 10 ans, {dateTaux(taux.date)}.</span>
+          </p>
+        )}
+        {devise !== etat.value.devise && <p class="att pt">Le cours est montré en {devise === 'usd' ? 'dollars : en euros et en XPF, il ne bouge pas.' : 'euros : en dollars, il ne bouge pas.'}</p>}
         <p class="phrase-cle">
           {somme(base, devise)} placés en {quand} sont devenus <b>{somme(trois[devise], devise)}</b>
           {apres ? ', sans la hausse des prix' : `, ${autres(trois, devise)}`}.{' '}
@@ -185,7 +284,7 @@ function FicheConnue({ c, k }: { c: Cours; k: ClePlacement }) {
         {bougies && (
           <>
             <p class="att pt">
-              Une bougie {TEXTE_PAS[pas]}. {jours ? 'Calculée avec les prix de chaque jour.' : 'Calculée avec les prix moyens de chaque mois : les pics d’une seule journée n’apparaissent pas.'}
+              Une bougie {TEXTE_PAS[pas]}. {quotidiens ? 'Calculée avec les prix de chaque jour.' : 'Calculée avec les prix moyens de chaque mois : les pics d’une seule journée n’apparaissent pas.'}
             </p>
             <div class="leg">
               <span>
@@ -202,6 +301,7 @@ function FicheConnue({ c, k }: { c: Cours; k: ClePlacement }) {
         {w.partielle && (
           <p class="att pt">
             Les cours commencent en {quand}.{k === 'btc' && ' Un bitcoin valait alors quelques centimes. Presque tout ce gain vient des premières années.'}
+            {k === 'eth' && ' Un ether valait alors environ 1 dollar. Presque tout ce gain vient des premières années.'}
           </p>
         )}
         {bougies ? (
@@ -212,7 +312,7 @@ function FicheConnue({ c, k }: { c: Cours; k: ClePlacement }) {
         <div class="rang">
           <Choix
             nom="Période"
-            options={PERIODES.map((n) => ({ id: n, nom: k === 'btc' && n === 20 ? 'Depuis 2010' : `${n} ${n > 1 ? 'ans' : 'an'}` }))}
+            options={PERIODES.filter((n) => n <= ans || n === 20).map((n) => ({ id: n, nom: n > ans ? `Depuis ${c.annee(c.premier(k))}` : `${n} ${n > 1 ? 'ans' : 'an'}` }))}
             valeur={periode}
             onChange={(n) => {
               setTout(n === 20);

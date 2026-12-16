@@ -8,7 +8,7 @@ import { adapter, deuxMethodes, rejouer, SCENARIO_INITIAL, type Resultat, type S
 import type { CoursMensuels } from '../../src/domaine/types.ts';
 
 // Deux placements inventés, de novembre 2019 à janvier 2020 : calculs refaits à la main.
-const vide = { fr: [], usp: [], ep: [], ob: [], btc: [null, 5, 6] };
+const vide = { obus: [], ag: [], eth: [], dot: [], dol: [], eu: [], fr: [], usp: [], ep: [], ob: [], btc: [null, 5, 6] };
 const petit: CoursMensuels = { debut: '2019-11', series: { ...vide, us: [100, 110, 99], or: [50, 50, 60], prix: [100, 101, 102], fx: [1, 1.25, 1.25] } };
 const p = new Cours(petit);
 const S: Scenario = { devise: 'eur', somme: 1000, mensuel: 100, annee: 2019, mois: 10, frais: 0, parts: { us: 50, or: 50 }, equilibre: false };

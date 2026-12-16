@@ -10,19 +10,31 @@ Testées le 16 décembre 2026 par de vraies requêtes. Période de référence :
 | Actions France, Allemagne, Royaume-Uni, Japon | OCDE, indices de cours | 2006 au moins, mensuel | **Non confirmée : série retenue, ni téléchargée ni publiée.** Vérifié le 16 décembre 2026 : l’OCDE permet la réutilisation, sauf droits de tiers que l’utilisateur doit vérifier. Or la fiche de la série ne nomme pas l’indice d’origine, sans doute celui d’une bourse. À garder masquée. Sans dividendes ; ce n’est ni le CAC 40 ni le DAX |
 | Or | Banque mondiale, Pink Sheet (`datasets/gold-prices`) | mensuel depuis 1960 | CC BY 4.0 sauf mention contraire, d’après des résultats de recherche (page des conditions non ouverte) |
 | Taux d’État français à 10 ans | BCE, série IRS | 1986, mensuel | libre avec citation, d’après des résultats de recherche (page des conditions non ouverte) |
-| Taux américain à 10 ans | FRED, DGS10 | 1962, quotidien | domaine public |
+| Taux américain à 10 ans | FRED, DGS10 | 1962, quotidien | domaine public, citation demandée. Sert à l’obligation américaine reconstituée |
 | Taux de dépôt de la BCE | BCE, série FM | 1999, quotidien | comme ci-dessus |
 | Euro / dollar | BCE, série EXR | quotidien, testé depuis 2005 | comme ci-dessus |
 | Inflation France | BCE, jeu `HICP` (l’ancien `ICP` s’arrête en décembre 2025) | 2006 au moins, mensuel | comme ci-dessus |
-| Bitcoin, ether | Coin Metrics, API communautaire | bitcoin : 18 juillet 2010, quotidien | CC BY-NC 4.0 : appli gratuite, sans publicité |
+| Argent (métal) | Banque mondiale, Pink Sheet, classeur lu directement (`outils/cours/classeur.ts`) ; le jeu GitHub `silver-prices` est figé | mensuel depuis 1960 | CC BY 4.0 par défaut, sans licence propre à l’argent |
+| Bitcoin, ether, polkadot | Coin Metrics, API communautaire | 18 juillet 2010, 8 août 2015, 20 août 2020, quotidien | CC BY-NC 4.0 : appli gratuite, sans publicité |
 
 Le CSV GitHub de Coin Metrics s’arrête en mai 2026 : utiliser l’API.
+
+## Cours du jour, demandés par l’appareil (spec 009)
+
+| Donnée | Source | Pas | Conditions lues le 16 décembre 2026 |
+|---|---|---|---|
+| Bitcoin, ether, polkadot, euro en dollars | Coin Metrics, `ReferenceRateUSD` | minute | CC BY-NC 4.0, comme ci-dessus |
+| Or, argent | [gold-api.com](https://gold-api.com/terms) | environ 30 secondes | usage sur un site permis, même commercial ; appel depuis le navigateur permis ; sans clé ; 6 requêtes par seconde |
 
 ## Écartées
 
 | Source | Raison |
 |---|---|
 | Yahoo Finance | requête refusée (429) |
+| Finnhub (actions américaines) | partage des données interdit sans accord écrit |
+| Kraken | aucune autorisation d’affichage trouvée, conditions générales restrictives |
+| Coinbase | conditions illisibles par nos outils (403) |
+| Widget TradingView (actions, ETF) | à vérifier : attribution obligatoire, cours différés, Euronext absent de la liste lue |
 | Stooq | contrôle anti-robot |
 | S&P 500 sur FRED | 10 ans seulement |
 | Nasdaq Composite, Nikkei 225 | accord préalable exigé pour rediffuser |

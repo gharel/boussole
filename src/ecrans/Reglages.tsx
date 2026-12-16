@@ -64,6 +64,14 @@ export function Reglages() {
         <ChoixTheme />
       </section>
       <section class="pile">
+        <h2>Cours du jour</h2>
+        <label class="inter">
+          <input class="ui-switch" type="checkbox" role="switch" checked={etat.value.direct} onChange={(e) => changer({ direct: e.currentTarget.checked })} />
+          <span>Cours du jour en direct</span>
+        </label>
+        <p class="att pt">Votre appareil demande les prix à Coin Metrics et à gold-api.com, toutes les 5 minutes. Ces services voient votre adresse Internet, comme tout site visité.</p>
+      </section>
+      <section class="pile">
         <h2>Vos données</h2>
         <p>Vos réglages, vos leçons faites et vos scénarios restent sur cet appareil.</p>
         <div class="rang">
@@ -162,22 +170,24 @@ export function Sources() {
         <h2>Méthode</h2>
         <ul class="puces-texte">
           <li>Chaque point est la moyenne d’un mois terminé. Les pics d’une seule journée n’apparaissent pas.</li>
-          <li>Le prix affiché du bitcoin est celui du dernier jour connu. Sa courbe s’arrête au dernier mois terminé.</li>
+          <li>Cours du jour : Coin Metrics donne les cryptos et l’euro, gold-api.com donne l’or et l’argent. Les courbes s’arrêtent au dernier mois terminé.</li>
+          <li>« En 24 h » compare le prix à celui de la veille, à la même heure. La source de l’or et de l’argent ne le permet pas.</li>
           <li>« Et si je le garde… » : Boussole essaie tous les mois de départ depuis 20 ans. Ces périodes se recouvrent, elles ne sont donc pas indépendantes.</li>
           <li>Les prix en dollars sont convertis en euros avec le taux moyen du mois. 1 000 XPF valent toujours 8,38 €.</li>
           <li>« Après inflation » veut dire : aux prix du dernier mois connu, en France.</li>
           <li>Actions États-Unis : les dividendes sont réinvestis chaque mois. Si le dernier dividende n’est pas encore publié, le précédent est repris.</li>
-          <li>Obligation : la BCE publie un taux, pas un prix. Boussole calcule la valeur d’un prêt à 10 ans, renouvelé chaque mois.</li>
+          <li>Obligations : la BCE et la Réserve fédérale publient un taux, pas un prix. Boussole calcule la valeur d’un prêt à 10 ans, renouvelé chaque mois.</li>
           <li>Épargne au taux de la BCE : l’argent est placé au taux de dépôt de la BCE. Un épargnant n’a pas accès à ce taux. Ce n’est pas le Livret A.</li>
           <li>Rejouer : chaque mois, le cours change, les frais sont retirés, puis le versement est placé. La répartition est rétablie en janvier.</li>
-          <li>Les bougies du bitcoin utilisent les prix de chaque jour. Celles des autres placements utilisent les moyennes des mois.</li>
+          <li>Les bougies des cryptos utilisent les prix de chaque jour. Celles des autres placements utilisent les moyennes des mois.</li>
         </ul>
       </section>
       <section class="pile">
         <h2>Limites</h2>
         <ul class="puces-texte">
           <li>Les impôts ne sont pas comptés. Les frais le sont seulement dans Rejouer.</li>
-          <li>Les cours ne sont pas en direct. Ils sont mis à jour une fois par jour, et la plupart changent une fois par mois.</li>
+          <li>Le prix du jour est un repère. Votre courtier ou votre plateforme affiche un autre prix.</li>
+          <li>Les actions et les taux n’ont pas de direct. Le taux américain change chaque jour ouvré, le taux français chaque mois.</li>
           <li>Vingt ans, c’est une seule histoire. La suite peut être très différente.</li>
         </ul>
       </section>

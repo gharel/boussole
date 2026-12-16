@@ -1,7 +1,7 @@
 // Accès aux cours mensuels : dates, devises, inflation, périodes.
 import { nomMois, XPF_POUR_UN_EURO } from './format.ts';
 import { mesures, type Mesures } from './mesures.ts';
-import { PLACEMENTS, type ClePlacement, type CleSerie, type CoursMensuels, type Devise, type JoursBitcoin, type Periode } from './types.ts';
+import { PERIODES, PLACEMENTS, type ClePlacement, type CleSerie, type CoursMensuels, type Devise, type Jours, type Periode } from './types.ts';
 
 /** Morceau de série sans trou : `x0` est le rang de son premier mois. */
 export interface Fenetre {
@@ -93,6 +93,12 @@ export class Cours {
     return mesures(f.valeurs, this.mois(f.x0), this.annee(f.x0));
   }
 
+  /** La période demandée, ou la plus longue que la série remplit : une crypto récente n’a pas 20 ans. */
+  periodePour(k: CleSerie, p: Periode): Periode {
+    const ans = (this.dernier(k) - this.premier(k)) / 12;
+    return PERIODES.findLast((x) => x <= p && x <= ans) ?? 1;
+  }
+
   /** Une somme en euros dans les trois devises, au taux du mois i. */
   troisDevises(euros: number, i: number): Trois {
     return { usd: euros * this.taux('usd', i), eur: euros, xpf: euros * this.taux('xpf', i) };
@@ -102,8 +108,8 @@ export class Cours {
 /** Ramène une série à `base` à son premier mois. */
 export const rebaser = (v: readonly number[], base = 100): number[] => v.map((x) => (x / (v[0] ?? x)) * base);
 
-/** Dernier prix connu du bitcoin, avec son jour : plus récent que la moyenne du dernier mois terminé. */
-export function dernierJour(j: JoursBitcoin): { date: Date; prix: Trois } | null {
+/** Dernier prix quotidien connu d’une crypto, avec son jour : plus récent que la moyenne du dernier mois terminé. */
+export function dernierJour(j: Jours): { date: Date; prix: Trois } | null {
   const i = j.eur.length - 1;
   const [usd, eur] = [j.usd[i], j.eur[i]];
   return usd === undefined || eur === undefined ? null : { date: new Date(Date.parse(j.debut) + i * 864e5), prix: { usd, eur, xpf: eur * XPF_POUR_UN_EURO } };

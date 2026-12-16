@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { calculer, controler, joursBitcoin, moisObligation, type Lignes, type Sources } from '../../outils/cours/calcul.ts';
+import { calculer, controler, derniers, jours, moisObligation, type Lignes, type Sources } from '../../outils/cours/calcul.ts';
+import { avecVeille, lireMetal, lireReferences, prixDirect } from '../../src/domaine/direct.ts';
 import { bougiesJour, bougiesMois } from '../../src/domaine/bougies.ts';
 import { Cours, rebaser } from '../../src/domaine/cours.ts';
 import { graduations } from '../../src/domaine/echelle.ts';
@@ -27,6 +28,10 @@ const S: Sources = {
   depot: source('depot'),
   prixFrance: source('prixFrance'),
   bitcoin: source('bitcoin'),
+  ether: source('ether'),
+  polkadot: source('polkadot'),
+  argent: source('argent'),
+  tauxUS: source('tauxUS'),
 };
 const donnees = calculer(S, '2026-12-16');
 const c = new Cours(donnees);
@@ -71,7 +76,7 @@ describe('calcul des séries', () => {
     expect(donnees.series.us.at(-1)).toBeGreaterThan(0);
   });
   it('série sans licence confirmée : vide, et absente des placements', () => {
-    expect(c.placements).toEqual(['us', 'ob', 'or', 'btc', 'ep']);
+    expect(c.placements).toEqual(['us', 'ob', 'obus', 'or', 'ag', 'btc', 'eth', 'dot', 'dol', 'eu', 'ep']);
   });
   it('obligation : taux stable, en hausse, nul, négatif', () => {
     expect(moisObligation(0.03, 0.03)).toBeCloseTo(1.0025, 4);
@@ -80,10 +85,63 @@ describe('calcul des séries', () => {
     expect(moisObligation(-0.002, -0.002)).toBeCloseTo(1 - 0.002 / 12, 4);
   });
   it('bitcoin : un cours par jour dans les deux monnaies', () => {
-    const j = joursBitcoin(S);
+    const j = jours(S.bitcoin, S.change);
     expect(j.usd).toHaveLength(S.bitcoin.length);
     expect(j.eur).toHaveLength(S.bitcoin.length);
     expect((j.usd.at(-1) ?? 0) / (j.eur.at(-1) ?? 1)).toBeCloseTo(S.change.at(-1)?.[1] ?? 0, 2);
+  });
+});
+
+describe('nouvelles valeurs (spec 009)', () => {
+  it('argent : en dollars, le cours d’origine', () => {
+    expect(c.serie('ag', 'usd').at(-1)).toBeCloseTo(47.4, 2);
+    expect(c.serie('ag', 'usd')[c.rang(2006, 10)]).toBeCloseTo(S.argent.find((l) => l[0] === '2006-11')?.[1] ?? 0, 2);
+  });
+  it('une monnaie ne bouge pas dans elle-même', () => {
+    expect(new Set(c.serie('eu'))).toEqual(new Set([1]));
+    expect(c.serie('dol', 'usd').every((v) => Math.abs((v ?? 0) - 1) < 1e-4)).toBe(true);
+    expect(c.serie('eu', 'usd').at(-1)).toBeCloseTo(c.brut('fx').at(-1) ?? 0, 6);
+  });
+  it('obligation américaine : calculée en dollars, mois par mois', () => {
+    const s = c.serie('obus', 'usd');
+    const mois = (m: string) => {
+      const v = S.tauxUS.filter((l) => l[0].startsWith(m)).map((l) => l[1] ?? 0);
+      return v.reduce((a, b) => a + b, 0) / v.length / 100;
+    };
+    expect((s.at(-1) ?? 0) / (s.at(-2) ?? 1)).toBeCloseTo(moisObligation(mois('2026-10'), mois('2026-11')), 4);
+  });
+  it('période la plus longue que la série remplit', () => {
+    expect(([['us', 20], ['btc', 20], ['eth', 20], ['dot', 20], ['dot', 1], ['us', 5]] as const).map(([k, p]) => c.periodePour(k, p))).toEqual([20, 10, 10, 5, 1, 5]);
+  });
+  it('dernières valeurs publiées', () => {
+    expect(derniers(S)).toEqual({ change: { date: '2026-12-15', valeur: 1.0733 }, obus: { date: '2026-12-14', valeur: 4.86 }, ob: { date: '2026-11', valeur: 4.81 } });
+  });
+});
+
+describe('cours du jour', () => {
+  const ligne = (asset: string, v: string, time = '2026-12-16T12:00:00.000000000Z') => ({ asset, time, ReferenceRateUSD: v });
+  const jour = avecVeille(lireReferences({ data: [ligne('btc', '44000'), ligne('eur', '1.1'), ligne('dot', 'abc'), ligne('doge', '1')] }), lireReferences({ data: [ligne('btc', '40000'), ligne('eur', '1.0')] }));
+  it('lit les réponses et ignore ce qui est illisible', () => {
+    expect(Object.keys(jour)).toEqual(['btc', 'eu']);
+    expect(lireReferences(null)).toEqual({});
+    expect(lireReferences({ error: {} })).toEqual({});
+    expect(lireMetal({ price: 3657.28, currency: 'USD', updatedAt: '2026-12-16T12:00:00Z' })?.usd).toBe(3657.28);
+    expect([lireMetal({ price: 0, currency: 'USD', updatedAt: '2026-12-16' }), lireMetal({ price: 5, currency: 'EUR', updatedAt: '2026-12-16' }), lireMetal({ error: 'x' }), lireMetal(null)]).toEqual([null, null, null, null]);
+  });
+  it('trois devises, et variation dans la devise choisie', () => {
+    const usd = prixDirect(jour, 'btc', 'usd', 1);
+    expect(usd?.trois.eur).toBeCloseTo(40000, 6);
+    expect(usd?.trois.xpf).toBeCloseTo(40000000 / 8.38, 3);
+    expect(usd?.variation).toBeCloseTo(0.1, 8);
+    expect(prixDirect(jour, 'btc', 'eur', 1)?.variation).toBeCloseTo(0, 8);
+    expect(prixDirect(jour, 'dol', 'eur', 1)?.trois.eur).toBeCloseTo(1 / 1.1, 8);
+    expect(prixDirect(jour, 'dol', 'eur', 1)?.variation).toBeCloseTo(1 / 1.1 - 1, 8);
+    expect(prixDirect(jour, 'eu', 'usd', 1)?.variation).toBeCloseTo(0.1, 8);
+  });
+  it('sans euro du jour, le dernier taux publié sert ; sans prix, rien', () => {
+    expect(prixDirect({ or: { usd: 2000, quand: 0 } }, 'or', 'eur', 1.25)?.trois.eur).toBe(1600);
+    expect(prixDirect({}, 'dol', 'eur', 1.25)).toBeNull();
+    expect(prixDirect(jour, 'us', 'eur', 1.25)).toBeNull();
   });
 });
 

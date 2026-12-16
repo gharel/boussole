@@ -5,6 +5,7 @@ import { effect } from '@preact/signals';
 import { render } from 'preact';
 import { Coque } from './app/Coque';
 import { chargerCours, cours, echec, route } from './app/etat';
+import { demarrerDirect } from './app/direct';
 import { demarrerInstallation } from './app/installation';
 import { demarrerMaj } from './app/maj';
 import { lireAncre } from './app/routage';
@@ -41,6 +42,7 @@ effect(() => {
 setTimeout(retirerLancement, 10_000);
 
 void chargerCours();
+demarrerDirect();
 
 // Hors ligne : l’appli est en cache. Une nouvelle version attend l’accord de l’utilisateur.
 if (import.meta.env.PROD) demarrerMaj({ url: `${import.meta.env.BASE_URL}sw.js`, cle: 'boussole:maj' });
