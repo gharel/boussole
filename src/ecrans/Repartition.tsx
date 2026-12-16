@@ -4,11 +4,12 @@ import { Curseurs } from '../app/Curseurs';
 import { changer, cours, etat } from '../app/etat';
 import { Icone, Pastille } from '../app/icones';
 import { Sens, Variation } from '../app/Sens';
+import { montant, SommeAPlacer, sommeSaisie } from '../app/SommeAPlacer';
 import type { Cours } from '../domaine/cours.ts';
 import { DEVISE, somme, sommeAxe } from '../domaine/format.ts';
-import { choisis, passe } from '../domaine/repartition.ts';
+import { choisis, passe, repartir } from '../domaine/repartition.ts';
 import { totalParts, type Parts } from '../domaine/scenario.ts';
-import { couleur, FAMILLES, PLACEMENT } from '../donnees/placements.ts';
+import { couleur, FAMILLES, ICONE_FAMILLE, PLACEMENT } from '../donnees/placements.ts';
 import { partsDe, PROFILS } from '../donnees/profils.ts';
 import { Trait } from '../graphiques/commun';
 import { Courbe } from '../graphiques/Courbe';
@@ -23,6 +24,35 @@ export function LienRepartition() {
       </span>
       <Icone nom="droite" />
     </a>
+  );
+}
+
+/** Combien mettre dans chaque placement pour une somme saisie (spec 015). */
+function Montants({ parts }: { parts: Parts }) {
+  const cles = choisis(parts);
+  const n = sommeSaisie();
+  const montants = n === null ? null : repartir(n, cles.map((k) => parts[k] ?? 0));
+  return (
+    <section class="pile">
+      <h2>Combien mettre dans chaque placement</h2>
+      <SommeAPlacer />
+      {montants && (
+        <ul class="reco">
+          {cles.map((k, i) => (
+            <li key={k}>
+              <Pastille nom={ICONE_FAMILLE[PLACEMENT[k].famille]} />
+              <span class="corps">
+                <span class="rang entre">
+                  <b>{PLACEMENT[k].nom}</b>
+                  <b class="num">{montant(montants[i] ?? 0)}</b>
+                </span>
+                <span class="att pt">{parts[k]} % de la somme</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -144,6 +174,7 @@ export function Repartition() {
       </form>
       {totalParts(parts) === 100 && (
         <>
+          <Montants parts={parts} />
           <Faits parts={parts} />
           <Passe c={c} parts={parts} />
         </>

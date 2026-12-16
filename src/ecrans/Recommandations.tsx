@@ -3,10 +3,11 @@ import { useMemo, useState } from 'preact/hooks';
 import { changer, etat } from '../app/etat';
 import { Icone, Pastille } from '../app/icones';
 import { Variation } from '../app/Sens';
+import { montant, SommeAPlacer, sommeSaisie } from '../app/SommeAPlacer';
 import type { Cours } from '../domaine/cours.ts';
 import { DEVISE, lireNombre, somme } from '../domaine/format.ts';
 import type { IdProfil } from '../domaine/quiz-profil.ts';
-import { passe } from '../domaine/repartition.ts';
+import { passe, repartir } from '../domaine/repartition.ts';
 import { CLES_LIGNES, LIGNES, partsDe, PROFILS, SOURCES_PROFILS, type Profil } from '../donnees/profils.ts';
 import { QuizProfil } from './QuizProfil';
 
@@ -49,9 +50,11 @@ export function Secours() {
 const fourchette = (x: { de: number; a: number }) => (x.a === 0 ? '0 %' : x.de === 0 ? `0 à ${x.a} %` : `${x.de} à ${x.a} %`);
 
 function Lignes({ x }: { x: Profil }) {
+  const n = sommeSaisie();
+  const montants = n === null ? null : repartir(n, CLES_LIGNES.map((k) => x.parts[k].exemple));
   return (
     <ul class="reco">
-      {CLES_LIGNES.map((k) => {
+      {CLES_LIGNES.map((k, i) => {
         const l = LIGNES[k];
         const v = x.parts[k];
         return (
@@ -60,11 +63,16 @@ function Lignes({ x }: { x: Profil }) {
             <span class="corps">
               <span class="rang entre">
                 <b>{l.nom}</b>
-                <b class="num">{fourchette(v)}</b>
+                <b class="num">{montants ? montant(montants[i] ?? 0) : fourchette(v)}</b>
               </span>
               <span class="plage" aria-hidden="true">
                 <i style={{ left: `${v.de}%`, width: `${v.a - v.de}%` }} />
               </span>
+              {n !== null && v.a > 0 && (
+                <span class="pt">
+                  {v.exemple} % de la somme. Repère : {fourchette(v)}, soit {montant((n * v.de) / 100)} à {montant((n * v.a) / 100)}.
+                </span>
+              )}
               <span class="att pt">{l.role}</span>
             </span>
           </li>
@@ -100,6 +108,7 @@ export function Recommandee({ c }: { c: Cours }) {
       </div>
       <p role="status">{x.pour}</p>
       <h3>Répartition recommandée</h3>
+      <SommeAPlacer />
       <Lignes x={x} />
       <div class="rep">
         <h3>Un exemple à 100 %</h3>

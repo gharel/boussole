@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.10.0 (17 décembre 2026)
+
+- Répartition recommandée et Ma répartition : saisissez une somme, Boussole calcule combien mettre dans chaque placement (spec 015).
+
 ## 0.9.0 (17 décembre 2026)
 
 - Leçons : une page à la fois, avec « Précédent », « Suivant » et une barre de progression. « Tout voir sur une page » reste possible (spec 014).

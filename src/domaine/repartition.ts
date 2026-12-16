@@ -16,6 +16,17 @@ export interface Passe {
 
 export const choisis = (parts: Parts): ClePlacement[] => PLACEMENTS.filter((k) => (parts[k] ?? 0) > 0);
 
+/** Partage un total entier selon des parts en % : montants entiers, dont la somme fait exactement le total. */
+export function repartir(total: number, parts: readonly number[]): number[] {
+  const exacts = parts.map((p) => (total * p) / 100);
+  const entiers = exacts.map(Math.floor);
+  const reste = total - entiers.reduce((t, v) => t + v, 0);
+  // Les unités restantes vont aux plus grosses fractions perdues.
+  const ordre = exacts.map((v, i) => ({ i, perdu: v - Math.floor(v) })).sort((a, b) => b.perdu - a.perdu || a.i - b.i);
+  for (const { i } of ordre.slice(0, reste)) entiers[i] = (entiers[i] ?? 0) + 1;
+  return entiers;
+}
+
 /** Null si le total ne fait pas 100 % ou si la période commune est trop courte. */
 export function passe(c: Cours, parts: Parts, devise: Devise, base = 100): Passe | null {
   const cles = choisis(parts);

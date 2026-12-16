@@ -1,12 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { Cours } from '../../src/domaine/cours.ts';
-import { passe } from '../../src/domaine/repartition.ts';
+import { passe, repartir } from '../../src/domaine/repartition.ts';
 import { ETAT_INITIAL, lireEtat } from '../../src/domaine/sauvegarde.ts';
 import { LU, tarifsAnciens } from '../../src/donnees/offres.ts';
 
 const c = new Cours(JSON.parse(readFileSync('public/donnees/mensuel.json', 'utf8')));
 
+it('montants entiers, dont la somme fait toujours le total', () => {
+  expect(repartir(10000, [50, 35, 10, 5, 0, 0])).toEqual([5000, 3500, 1000, 500, 0, 0]);
+  expect(repartir(33, [50, 35, 10, 5, 0])).toEqual([16, 12, 3, 2, 0]);
+  for (const n of [1, 7, 99, 1234567]) expect(repartir(n, [70, 20, 5, 5]).reduce((t, v) => t + v, 0)).toBe(n);
+});
 it('un seul placement : mêmes mesures que sa fiche', () => {
   const r = passe(c, { us: 100 }, 'eur');
   const m = c.mesurer(c.fenetre('us', 20));

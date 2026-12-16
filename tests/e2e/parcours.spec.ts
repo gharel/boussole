@@ -317,6 +317,27 @@ test('conseils : argent de secours, répartition recommandée, points cochés', 
   await expect(page.getByRole('row', { name: /Votre partage/ })).toBeVisible();
 });
 
+test('somme à placer : un montant par placement, gardé d’un écran à l’autre, jamais enregistré', async ({ page }) => {
+  await ouvrir(page, '#conseils');
+  const champ = page.getByLabel(/Somme à placer/);
+  const lignes = page.locator('.reco li');
+  await champ.fill('abc');
+  await expect(page.getByText(/par\sexemple\s10000/)).toBeVisible();
+  await champ.fill('20 000');
+  await expect(lignes.first()).toContainText(/10\s000\s€/);
+  await expect(lignes.first()).toContainText(/6\s000\s€\sà\s12\s000\s€/);
+  await page.getByRole('group', { name: 'Profil', exact: true }).getByRole('button', { name: 'Prudent' }).click();
+  await expect(lignes.first()).toContainText(/3\s000\s€/);
+  expect(await violationsAxe(page)).toEqual([]);
+  await page.getByRole('link', { name: 'Essayer ce partage' }).click();
+  await expect(champ).toHaveValue('20 000');
+  await expect(lignes).toHaveCount(4);
+  await expect(lignes.first()).toContainText(/3\s000\s€/);
+  expect(await violationsAxe(page)).toEqual([]);
+  await page.reload();
+  await expect(champ).toHaveValue('');
+});
+
 test('quiz de profil : la réponse la plus prudente décide', async ({ page }) => {
   await ouvrir(page, '#conseils');
   const quiz = page.getByRole('group', { name: 'Quiz de profil' });

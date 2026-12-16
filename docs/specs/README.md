@@ -18,3 +18,4 @@ Une fonctionnalité = un fichier, validé avant le code.
 | [012](012-favoris-repartition-et-tarifs.md) | Favoris, ma répartition et tarifs anciens | 7 | codée |
 | [013](013-parcours-plus-simple-et-recommandations.md) | Parcours plus simple, répartition recommandée et icônes | 8 | codée |
 | [014](014-lecons-en-pages-et-quiz-de-profil.md) | Leçons en pages et quiz de profil | 9 | codée |
+| [015](015-somme-a-placer.md) | Somme à placer et montants par placement | 10 | codée |

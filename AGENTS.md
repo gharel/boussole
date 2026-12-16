@@ -6,7 +6,7 @@ Les demandes explicites de l’utilisateur priment sur ce document.
 
 ## État
 
-17 décembre 2026 : plan, specs et maquette validés ; 0.9.0 codée (specs 001 à 006, 008, 009, 010 à 014 ; 007 retirée), dépôt public `gharel/boussole`, publié sur gharel.github.io/boussole.
+17 décembre 2026 : plan, specs et maquette validés ; 0.10.0 codée (specs 001 à 006, 008, 009, 010 à 015 ; 007 retirée), dépôt public `gharel/boussole`, publié sur gharel.github.io/boussole.
 
 ## Le produit
 
@@ -16,6 +16,7 @@ Application web installable, en français, gratuite, sans compte : leçons court
 
 - **Conseils généraux seulement** (spec 010, demande de l’utilisateur) : diversifier et précautions, avec une source officielle quand la règle en vient. Jamais un placement précis à acheter, un classement, une prévision ni un lien affilié.
 - **Répartition recommandée** (spec 013, demande de l’utilisateur) : `src/donnees/profils.ts`. Des fourchettes par profil, croisées entre sources nommées ; ne pas en changer une sans source lue. Pire baisse toujours affichée ; seuils peu risqués et crypto à 2 % au plus testés ; l’argent de secours reste hors des 100 %.
+- **Somme à placer** (spec 015) : `src/app/SommeAPlacer.tsx`. Montants entiers dont la somme fait le total (`repartir`) ; la somme reste en mémoire, jamais enregistrée.
 - **Icônes** : `src/app/icones.tsx` (Lucide), jamais sans leur nom ; une seule par sorte de placement (`ICONE_FAMILLE`).
 - **Quiz de profil** (spec 014) : `src/domaine/quiz-profil.ts`. La réponse la plus prudente décide, ni points ni moyenne ; moins de 3 ans = livret. Ne garder que le profil, jamais les réponses.
 - **Jeu** : ni série de jours, ni points, ni rappel.
