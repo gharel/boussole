@@ -313,7 +313,7 @@ test('conseils : argent de secours, répartition recommandée, points cochés', 
   await expect(page.getByText(/1\ssur\s10\svérifiés/)).toBeVisible();
   await profil.getByRole('button', { name: 'Dynamique' }).click();
   await page.getByRole('link', { name: 'Essayer ce partage' }).click();
-  await expect(page.getByLabel('Actions États-Unis')).toHaveValue('70');
+  await expect(page.getByRole('slider', { name: 'Actions États-Unis' })).toHaveValue('70');
   await expect(page.getByRole('row', { name: /Votre partage/ })).toBeVisible();
 });
 
@@ -336,6 +336,29 @@ test('somme à placer : un montant par placement, gardé d’un écran à l’au
   expect(await violationsAxe(page)).toEqual([]);
   await page.reload();
   await expect(champ).toHaveValue('');
+});
+
+test('placements déjà là : où ajouter la somme, sans vendre', async ({ page }) => {
+  await ouvrir(page, '#conseils');
+  const lignes = page.locator('.reco li');
+  await page.getByText('J’ai déjà des placements').click();
+  await page.getByLabel(/Actions ou ETF \(/).fill('8000');
+  await expect(page.getByText(/Écrivez\sla\ssomme\sà\splacer/)).toBeVisible();
+  await expect(lignes.first()).toContainText(/100\s%\sdu\stotal/);
+  await page.getByLabel(/Somme à placer/).fill('1000');
+  await expect(lignes.first().locator('b.num')).toHaveText(/^0\s€$/);
+  await expect(page.getByText(/il\sfaut\sajouter/)).toContainText(/8\s000\s€/);
+  expect(await violationsAxe(page)).toEqual([]);
+  await page.getByLabel(/Somme à placer/).fill('8000');
+  await expect(page.getByText(/vous\sretrouvez\sle\spartage\sprévu/)).toBeVisible();
+  await page.getByLabel(/Crypto \(/).fill('300');
+  await expect(page.getByText(/Aucune\spart\sn’est\sprévue/)).toBeVisible();
+  await page.getByRole('link', { name: 'Essayer ce partage' }).click();
+  await expect(page.getByLabel(/Actions États-Unis \(/)).toHaveValue('8000');
+  await expect(page.getByText(/vous\sretrouvez\sle\spartage\sprévu/)).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 640 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  expect(await violationsAxe(page)).toEqual([]);
 });
 
 test('quiz de profil : la réponse la plus prudente décide', async ({ page }) => {

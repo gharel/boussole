@@ -3,11 +3,11 @@ import { useMemo, useState } from 'preact/hooks';
 import { changer, etat } from '../app/etat';
 import { Icone, Pastille } from '../app/icones';
 import { Variation } from '../app/Sens';
-import { montant, SommeAPlacer, sommeSaisie } from '../app/SommeAPlacer';
+import { calculer, DejaLa, montant, reporterPossede, SommeAPlacer, type LigneAPlacer } from '../app/SommeAPlacer';
 import type { Cours } from '../domaine/cours.ts';
 import { DEVISE, lireNombre, somme } from '../domaine/format.ts';
 import type { IdProfil } from '../domaine/quiz-profil.ts';
-import { passe, repartir } from '../domaine/repartition.ts';
+import { passe } from '../domaine/repartition.ts';
 import { CLES_LIGNES, LIGNES, partsDe, PROFILS, SOURCES_PROFILS, type Profil } from '../donnees/profils.ts';
 import { QuizProfil } from './QuizProfil';
 
@@ -49,9 +49,11 @@ export function Secours() {
 
 const fourchette = (x: { de: number; a: number }) => (x.a === 0 ? '0 %' : x.de === 0 ? `0 à ${x.a} %` : `${x.de} à ${x.a} %`);
 
+const aPlacer = (x: Profil): LigneAPlacer[] => CLES_LIGNES.map((k) => ({ cle: k, nom: LIGNES[k].nom, part: x.parts[k].exemple }));
+
 function Lignes({ x }: { x: Profil }) {
-  const n = sommeSaisie();
-  const montants = n === null ? null : repartir(n, CLES_LIGNES.map((k) => x.parts[k].exemple));
+  const r = calculer(aPlacer(x));
+  const total = r ? r.avant + (r.n ?? 0) : 0;
   return (
     <ul class="reco">
       {CLES_LIGNES.map((k, i) => {
@@ -63,17 +65,18 @@ function Lignes({ x }: { x: Profil }) {
             <span class="corps">
               <span class="rang entre">
                 <b>{l.nom}</b>
-                <b class="num">{montants ? montant(montants[i] ?? 0) : fourchette(v)}</b>
+                <b class="num">{r && r.n !== null ? montant(r.ajouts[i] ?? 0) : fourchette(v)}</b>
               </span>
               <span class="plage" aria-hidden="true">
                 <i style={{ left: `${v.de}%`, width: `${v.a - v.de}%` }} />
               </span>
-              {n !== null && v.a > 0 && (
+              {r && (v.a > 0 || (r.possede[i] ?? 0) > 0) && <DejaLa x={r} i={i} />}
+              {r && v.a > 0 && (
                 <span class="pt">
-                  {v.exemple} % de la somme. Repère : {fourchette(v)}, soit {montant((n * v.de) / 100)} à {montant((n * v.a) / 100)}.
+                  {v.exemple} % {r.avant ? 'prévus' : 'de la somme'}. Repère : {fourchette(v)}, soit {montant((total * v.de) / 100)} à {montant((total * v.a) / 100)}.
                 </span>
               )}
-              <span class="att pt">{l.role}</span>
+              {!r?.avant && <span class="att pt">{l.role}</span>}
             </span>
           </li>
         );
@@ -108,7 +111,7 @@ export function Recommandee({ c }: { c: Cours }) {
       </div>
       <p role="status">{x.pour}</p>
       <h3>Répartition recommandée</h3>
-      <SommeAPlacer />
+      <SommeAPlacer lignes={aPlacer(x)} />
       <Lignes x={x} />
       <div class="rep">
         <h3>Un exemple à 100 %</h3>
@@ -132,7 +135,14 @@ export function Recommandee({ c }: { c: Cours }) {
             par an, avant frais et impôts.
           </p>
         )}
-        <a class="ui-btn auto" href="#repartition" onClick={() => changer({ repartition: partsDe(x) })}>
+        <a
+          class="ui-btn auto"
+          href="#repartition"
+          onClick={() => {
+            reporterPossede({ actions: 'us', obligations: 'ob', epargne: 'ep', matieres: 'or' });
+            changer({ repartition: partsDe(x) });
+          }}
+        >
           Essayer ce partage
           <Icone nom="droite" />
         </a>

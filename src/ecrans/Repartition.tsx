@@ -4,10 +4,10 @@ import { Curseurs } from '../app/Curseurs';
 import { changer, cours, etat } from '../app/etat';
 import { Icone, Pastille } from '../app/icones';
 import { Sens, Variation } from '../app/Sens';
-import { montant, SommeAPlacer, sommeSaisie } from '../app/SommeAPlacer';
+import { calculer, DejaLa, montant, SommeAPlacer } from '../app/SommeAPlacer';
 import type { Cours } from '../domaine/cours.ts';
 import { DEVISE, somme, sommeAxe } from '../domaine/format.ts';
-import { choisis, passe, repartir } from '../domaine/repartition.ts';
+import { choisis, passe } from '../domaine/repartition.ts';
 import { totalParts, type Parts } from '../domaine/scenario.ts';
 import { couleur, FAMILLES, ICONE_FAMILLE, PLACEMENT } from '../donnees/placements.ts';
 import { partsDe, PROFILS } from '../donnees/profils.ts';
@@ -30,13 +30,13 @@ export function LienRepartition() {
 /** Combien mettre dans chaque placement pour une somme saisie (spec 015). */
 function Montants({ parts }: { parts: Parts }) {
   const cles = choisis(parts);
-  const n = sommeSaisie();
-  const montants = n === null ? null : repartir(n, cles.map((k) => parts[k] ?? 0));
+  const lignes = cles.map((k) => ({ cle: k, nom: PLACEMENT[k].nom, part: parts[k] ?? 0 }));
+  const r = calculer(lignes);
   return (
     <section class="pile">
       <h2>Combien mettre dans chaque placement</h2>
-      <SommeAPlacer />
-      {montants && (
+      <SommeAPlacer lignes={lignes} />
+      {r && (
         <ul class="reco">
           {cles.map((k, i) => (
             <li key={k}>
@@ -44,9 +44,12 @@ function Montants({ parts }: { parts: Parts }) {
               <span class="corps">
                 <span class="rang entre">
                   <b>{PLACEMENT[k].nom}</b>
-                  <b class="num">{montant(montants[i] ?? 0)}</b>
+                  <b class="num">{r.n !== null ? montant(r.ajouts[i] ?? 0) : `${parts[k]} %`}</b>
                 </span>
-                <span class="att pt">{parts[k]} % de la somme</span>
+                <DejaLa x={r} i={i} />
+                <span class="att pt">
+                  {parts[k]} % {r.avant ? 'prévus' : 'de la somme'}
+                </span>
               </span>
             </li>
           ))}

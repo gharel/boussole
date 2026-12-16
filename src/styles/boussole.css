@@ -288,6 +288,9 @@ th .avec-icone .icone{width:16px;height:16px}
 .etape h2{display:flex;align-items:center;gap:10px}
 .rond{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--primary);color:var(--primary-foreground);font-size:15px;font-weight:600}
 .secours .ui-input{max-width:220px;background:var(--background)}
+.bilan{display:grid;gap:8px}
+.bilan p{margin:0}
+.possede{align-items:end}
 .reco{list-style:none;margin:0;padding:0;display:grid;gap:18px}
 .reco li{display:flex;gap:12px;align-items:flex-start}
 .reco .corps{flex:1;min-width:0;display:grid;gap:5px}

@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.11.0 (17 décembre 2026)
+
+- Somme à placer : indiquez ce que vous possédez déjà, Boussole dit où ajouter la somme pour retrouver le partage, sans rien vendre (spec 016).
+
 ## 0.10.0 (17 décembre 2026)
 
 - Répartition recommandée et Ma répartition : saisissez une somme, Boussole calcule combien mettre dans chaque placement (spec 015).

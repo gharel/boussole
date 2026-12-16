@@ -27,6 +27,33 @@ export function repartir(total: number, parts: readonly number[]): number[] {
   return entiers;
 }
 
+export interface Complement {
+  /** À ajouter sur chaque ligne ; la somme fait exactement l’ajout. */
+  ajouts: number[];
+  /** Lignes qui dépassent déjà leur part, même après l’ajout. */
+  trop: boolean[];
+  /** Ajout total qui rétablit le partage sans rien vendre ; null si une ligne possédée n’a aucune part. */
+  requis: number | null;
+}
+
+/** Où ajouter une somme pour se rapprocher du partage, sans jamais vendre (spec 016). */
+export function completer(ajout: number, possede: readonly number[], parts: readonly number[]): Complement {
+  const avant = possede.reduce((t, v) => t + v, 0);
+  const cibles = repartir(avant + ajout, parts);
+  const manques = cibles.map((c, i) => Math.max(0, c - (possede[i] ?? 0)));
+  const manque = manques.reduce((t, v) => t + v, 0);
+  // Une ligne en trop garde son excédent : les autres reçoivent l’ajout à proportion de ce qui leur manque.
+  const ajouts = manque === ajout ? manques : repartir(ajout, manques.map((m) => (100 * m) / manque));
+  const besoins = possede.map((v, i) => (v === 0 ? 0 : (v * 100) / (parts[i] ?? 0)));
+  const besoin = Math.max(0, ...besoins);
+  return {
+    ajouts,
+    // Une unité d’écart vient de l’arrondi.
+    trop: possede.map((v, i) => v > (cibles[i] ?? 0) + 1),
+    requis: Number.isFinite(besoin) ? Math.max(0, Math.ceil(besoin - avant - 1e-6)) : null,
+  };
+}
+
 /** Null si le total ne fait pas 100 % ou si la période commune est trop courte. */
 export function passe(c: Cours, parts: Parts, devise: Devise, base = 100): Passe | null {
   const cles = choisis(parts);
