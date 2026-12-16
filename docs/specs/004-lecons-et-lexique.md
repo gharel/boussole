@@ -1,6 +1,6 @@
 # 004 : leçons et lexique
 
-Statut : validée le 16 décembre 2026 ; niveaux débutant et intermédiaire codés (0.1.0), avancé au lot 2. Révisée le 16 décembre 2026 à la demande de l’utilisateur : trois niveaux, textes en facile à lire et à comprendre (FALC).
+Statut : validée le 16 décembre 2026 ; niveaux débutant et intermédiaire codés en 0.1.0, avancé en 0.2.0. Révisée le 16 décembre 2026 à la demande de l’utilisateur : trois niveaux, textes en facile à lire et à comprendre (FALC).
 
 ## Besoin
 Tout comprendre simplement, du premier placement aux détails, sur de vrais cours.

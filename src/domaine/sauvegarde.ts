@@ -1,5 +1,11 @@
 // Réglages et progression : un seul objet, gardé sur l’appareil et exportable (spec 006).
+import { validerFichier, type Fichier } from './fichier.ts';
+import { SCENARIO_INITIAL, type Parts, type Scenario } from './scenario.ts';
 import { DEVISES, PERIODES, PLACEMENTS, type ClePlacement, type Devise, type Periode } from './types.ts';
+
+export const NIVEAUX_LECONS = ['debutant', 'intermediaire', 'avance'] as const;
+export type Niveau = (typeof NIVEAUX_LECONS)[number];
+export type ScenarioNomme = Scenario & { nom: string };
 
 export interface Etat {
   devise: Devise;
@@ -7,11 +13,16 @@ export interface Etat {
   log: boolean;
   periode: Periode;
   graphique: 'courbe' | 'chandeliers';
-  niveau: 'debutant' | 'intermediaire';
+  niveau: Niveau;
   comparaison: ClePlacement[];
   /** Leçons dont toutes les questions ont reçu une bonne réponse. */
   faites: string[];
   accueilVu: boolean;
+  /** Scénario affiché dans Rejouer, et scénarios enregistrés. */
+  scenario: Scenario;
+  scenarios: ScenarioNomme[];
+  /** Cours importés par l’utilisateur (spec 007). */
+  fichier: Fichier | null;
 }
 
 export const ETAT_INITIAL: Etat = {
@@ -24,9 +35,31 @@ export const ETAT_INITIAL: Etat = {
   comparaison: ['us', 'ob', 'or'],
   faites: [],
   accueilVu: false,
+  scenario: SCENARIO_INITIAL,
+  scenarios: [],
+  fichier: null,
 };
 
 const parmi = <T>(liste: readonly T[], v: unknown, defaut: T): T => (liste.includes(v as T) ? (v as T) : defaut);
+
+/** Null si une valeur manque ou sort des bornes. */
+function lireScenario(brut: unknown): Scenario | null {
+  const b = (typeof brut === 'object' && brut !== null ? brut : {}) as Record<string, unknown>;
+  const devise = DEVISES.find((d) => d === b['devise']);
+  const borne = (cle: string, max: number, min = 0) => {
+    const v = b[cle];
+    return typeof v === 'number' && v >= min && v <= max ? v : null;
+  };
+  const [somme, mensuel, annee, mois, frais] = [borne('somme', 1e11), borne('mensuel', 1e10), borne('annee', 2100, 2006), borne('mois', 11), borne('frais', 10)];
+  if (!devise || somme === null || mensuel === null || annee === null || mois === null || frais === null || !Number.isInteger(annee) || !Number.isInteger(mois)) return null;
+  const p = (typeof b['parts'] === 'object' && b['parts'] !== null ? b['parts'] : {}) as Record<string, unknown>;
+  const parts: Parts = {};
+  for (const k of PLACEMENTS) {
+    const v = p[k];
+    if (typeof v === 'number' && v > 0 && v <= 100) parts[k] = v;
+  }
+  return { devise, somme, mensuel, annee, mois, frais, parts, equilibre: b['equilibre'] !== false };
+}
 
 /** Relit un état enregistré ou importé : toute valeur inconnue reprend sa valeur de départ. */
 export function lireEtat(brut: unknown): Etat {
@@ -39,10 +72,19 @@ export function lireEtat(brut: unknown): Etat {
     log: b['log'] === true,
     periode: parmi(PERIODES, b['periode'], d.periode),
     graphique: parmi(['courbe', 'chandeliers'] as const, b['graphique'], d.graphique),
-    niveau: parmi(['debutant', 'intermediaire'] as const, b['niveau'], d.niveau),
+    niveau: parmi(NIVEAUX_LECONS, b['niveau'], d.niveau),
     comparaison: comparaison.length >= 2 ? comparaison : d.comparaison,
     faites: Array.isArray(b['faites']) ? [...new Set(b['faites'].filter((x): x is string => typeof x === 'string' && x.length < 40))].slice(0, 100) : [],
     accueilVu: b['accueilVu'] === true,
+    scenario: lireScenario(b['scenario']) ?? d.scenario,
+    scenarios: Array.isArray(b['scenarios'])
+      ? b['scenarios'].slice(0, 20).flatMap((x: unknown) => {
+          const s = lireScenario(x);
+          const nom = (x as { nom?: unknown } | null)?.nom;
+          return s && typeof nom === 'string' ? [{ ...s, nom: nom.slice(0, 40) }] : [];
+        })
+      : [],
+    fichier: validerFichier(b['fichier']),
   };
 }
 

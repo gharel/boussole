@@ -45,7 +45,7 @@ export function Comparer({ adresse }: { adresse: Comparaison | null }) {
   const copier = async () => {
     try {
       await navigator.clipboard.writeText(location.origin + location.pathname + ancreComparaison(x));
-      setCopie('Lien copié.');
+      setCopie(cles.includes('me') ? 'Lien copié. Votre fichier de cours n’est pas partagé.' : 'Lien copié.');
     } catch {
       setCopie('La copie a échoué. Copiez l’adresse du navigateur.');
     }

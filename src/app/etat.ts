@@ -1,8 +1,10 @@
 // État de l’application : réglages gardés sur l’appareil, cours chargés, écran affiché.
-import { signal } from '@preact/signals';
+import { computed, signal } from '@preact/signals';
 import { Cours } from '../domaine/cours.ts';
+import { avecFichier } from '../domaine/fichier.ts';
 import { ETAT_INITIAL, lireEtat, type Etat } from '../domaine/sauvegarde.ts';
 import type { CoursMensuels, JoursBitcoin } from '../domaine/types.ts';
+import { PLACEMENT } from '../donnees/placements.ts';
 import { lireAncre, type Route } from './routage';
 
 const CLE = 'boussole:etat';
@@ -17,7 +19,13 @@ function relire(): Etat {
 
 export const etat = signal<Etat>(relire());
 export const route = signal<Route>(lireAncre(location.hash));
-export const cours = signal<Cours | null>(null);
+const publies = signal<CoursMensuels | null>(null);
+const fichier = computed(() => etat.value.fichier);
+/** Cours publiés, plus le fichier importé s’il y en a un. */
+export const cours = computed(() => {
+  if (fichier.value) PLACEMENT.me.nom = fichier.value.nom;
+  return publies.value && new Cours(avecFichier(publies.value, fichier.value));
+});
 export const joursBitcoin = signal<JoursBitcoin | null>(null);
 export const echec = signal(false);
 
@@ -74,7 +82,7 @@ async function charger<T>(fichier: string, recevoir: (d: T) => void): Promise<bo
 export async function chargerCours(): Promise<void> {
   echec.value = false;
   const ok = await charger<CoursMensuels>('mensuel.json', (d) => {
-    cours.value = new Cours(d);
+    publies.value = d;
   });
   echec.value = !ok;
   if (ok) await charger<JoursBitcoin>('bitcoin-jours.json', (d) => {

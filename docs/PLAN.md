@@ -31,7 +31,7 @@ Recherche de nom : App Store français seulement. Des applis de navigation s’a
 
 ## 4. Écrans
 
-Quatre onglets au lot 1 : **Apprendre** (leçons), **Marchés** (courbes et fiches), **Comparer**, **Lexique**. **Rejouer** (simulateur) arrive au lot 2. Réglages dans l’en-tête, avec le lien « gh. ».
+Cinq onglets : **Apprendre** (leçons), **Marchés** (courbes et fiches), **Comparer**, **Rejouer** (simulateur), **Lexique**. Réglages dans l’en-tête, avec le lien « gh. ».
 
 ## 5. Lots
 
@@ -39,12 +39,14 @@ Quatre onglets au lot 1 : **Apprendre** (leçons), **Marchés** (courbes et fich
 |---|---|---|
 | 1 | Données, Marchés, Comparer (courbes et baisses), chandeliers, dollar, euro et XPF, 12 leçons, Lexique, PWA | 001, 002, 003, 004 (débutant et intermédiaire), 006 |
 | 2 | Rejouer, « À l’aveugle », 6 leçons | 005, 004 (avancé) |
-| 3 | Import d’un fichier de cours, à écrire si le besoin se confirme | à venir |
+| 3 | Import d’un fichier de cours | 007 |
 
 ## 6. Technique
 
 Même pile que Fonte : Preact, TypeScript, Vite, PWA, Vitest, Playwright. Socle `perso/socle/socle-shadcn.css`, module `maj.ts`, Inter. Pas de Dexie : réglages et leçons faites tiennent dans `localStorage`. Courbes en SVG écrites dans le projet. Une action GitHub quotidienne récupère les cours et publie des fichiers JSON : pas de serveur ni de clé.
 
 ## 7. Décisions
+
+Les trois lots sont codés (0.2.0), à la demande de l’utilisateur.
 
 Maquette et specs validées le 16 décembre 2026. Pas d’actions individuelles (Apple, LVMH…), faute de source libre et redistribuable. Reste ouvert : la licence de l’OCDE, pour afficher les actions françaises.

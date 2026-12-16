@@ -5,6 +5,7 @@ import { changer, cours, effacer, etat } from '../app/etat';
 import { RechercheMaj } from '../app/MiseAJour';
 import { CLE_THEME, appliquerTheme, enregistrerTheme, lireTheme, type Theme } from '../app/theme';
 import { exporterEtat, importerEtat, type Etat } from '../domaine/sauvegarde.ts';
+import { ImportCours } from './ImportCours';
 import { SOURCES } from '../donnees/sources.ts';
 
 function ChoixTheme() {
@@ -63,9 +64,10 @@ export function Reglages() {
         <h2>Thème</h2>
         <ChoixTheme />
       </section>
+      <ImportCours />
       <section class="pile">
         <h2>Vos données</h2>
-        <p>Vos réglages et vos leçons faites restent sur cet appareil.</p>
+        <p>Vos réglages, vos leçons faites, vos scénarios et votre fichier de cours restent sur cet appareil.</p>
         <div class="rang">
           <button type="button" class="ui-btn ui-btn--outline" onClick={exporter}>
             Exporter
@@ -103,7 +105,7 @@ export function Reglages() {
       {aImporter && (
         <Confirmation
           titre="Importer ce fichier ?"
-          texte="Vos réglages et vos leçons faites seront remplacés par ceux du fichier."
+          texte="Vos réglages, vos leçons faites, vos scénarios et votre fichier de cours seront remplacés par ceux du fichier."
           action="Remplacer"
           destructive={false}
           onNon={() => setAImporter(null)}
@@ -117,7 +119,7 @@ export function Reglages() {
       {aEffacer && (
         <Confirmation
           titre="Tout effacer ?"
-          texte="Vos réglages et vos leçons faites seront effacés de cet appareil."
+          texte="Vos réglages, vos leçons faites, vos scénarios et votre fichier de cours seront effacés de cet appareil."
           action="Effacer"
           onNon={() => setAEffacer(false)}
           onOui={() => {
@@ -167,13 +169,15 @@ export function Sources() {
           <li>Actions États-Unis : les dividendes sont réinvestis chaque mois. Si le dernier dividende n’est pas encore publié, le précédent est repris.</li>
           <li>Obligation : la BCE publie un taux, pas un prix. Boussole calcule la valeur d’un prêt à 10 ans, renouvelé chaque mois.</li>
           <li>Épargne sans risque : l’argent est placé au taux de dépôt de la BCE. Un épargnant n’a pas accès à ce taux. Ce n’est pas le Livret A.</li>
+          <li>Rejouer : chaque mois, le cours change, les frais sont retirés, puis le versement est placé. La répartition est rétablie en janvier.</li>
+          <li>Votre fichier de cours : Boussole calcule la moyenne de chaque mois terminé. Elle ne vérifie pas les prix.</li>
           <li>Les bougies du bitcoin utilisent les prix de chaque jour. Celles des autres placements utilisent les moyennes des mois.</li>
         </ul>
       </section>
       <section class="pile">
         <h2>Limites</h2>
         <ul class="puces-texte">
-          <li>Les frais et les impôts ne sont pas comptés.</li>
+          <li>Les impôts ne sont pas comptés. Les frais le sont seulement dans Rejouer.</li>
           <li>Les cours ne sont pas en direct. Ils sont mis à jour une fois par jour, et la plupart changent une fois par mois.</li>
           <li>Vingt ans, c’est une seule histoire. La suite peut être très différente.</li>
         </ul>

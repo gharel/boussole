@@ -9,7 +9,7 @@ export interface Comparaison {
   reel: boolean;
 }
 export type Route =
-  | { ecran: 'apprendre' | 'marches' | 'lexique' | 'reglages' | 'sources' }
+  | { ecran: 'apprendre' | 'marches' | 'rejouer' | 'lexique' | 'reglages' | 'sources' }
   | { ecran: 'lecon' | 'fiche'; id: string }
   | { ecran: 'comparer'; adresse: Comparaison | null };
 
@@ -17,6 +17,7 @@ export const ONGLETS = [
   { id: 'apprendre', nom: 'Apprendre', icone: 'livre' },
   { id: 'marches', nom: 'Marchés', icone: 'courbe' },
   { id: 'comparer', nom: 'Comparer', icone: 'barres' },
+  { id: 'rejouer', nom: 'Rejouer', icone: 'rejouer' },
   { id: 'lexique', nom: 'Lexique', icone: 'lexique' },
 ] as const;
 
@@ -37,6 +38,7 @@ export function lireAncre(hash: string): Route {
   const [ecran = '', ...p] = hash.replace(/^#/, '').split('/');
   switch (ecran) {
     case 'marches':
+    case 'rejouer':
     case 'lexique':
     case 'reglages':
     case 'sources':

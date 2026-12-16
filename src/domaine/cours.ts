@@ -24,7 +24,7 @@ export class Cours {
   }
 
   brut(k: CleSerie): readonly (number | null)[] {
-    return this.donnees.series[k];
+    return this.donnees.series[k] ?? [];
   }
   /** Rang du premier et du dernier cours ; −1 si la série est vide. */
   premier(k: CleSerie): number {

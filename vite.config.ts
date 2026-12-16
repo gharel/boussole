@@ -26,6 +26,7 @@ export default defineConfig(({ command, isPreview }) => ({
         shortcuts: [
           { name: 'Marchés', url: './#marches' },
           { name: 'Comparer', url: './#comparer' },
+          { name: 'Rejouer', url: './#rejouer' },
           { name: 'Lexique', url: './#lexique' },
         ],
       },

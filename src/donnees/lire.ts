@@ -27,5 +27,12 @@ export const LIRE = {
     'Passer de 100 à 200 prend la même hauteur que passer de 500 à 1 000.',
     'Les anciennes baisses se voient mieux. Les gains récents paraissent plus petits.',
   ],
+  change: [
+    'En bas, il y a les années. Le temps va de gauche à droite.',
+    'À gauche, il y a le prix de 1 €, en dollars.',
+    'La ligne monte : 1 € achète plus de dollars.',
+    'La ligne descend : 1 € achète moins de dollars. Le dollar vaut plus cher.',
+    'Touchez la courbe pour lire un prix.',
+  ],
 } as const;
 export type Lecture = keyof typeof LIRE;

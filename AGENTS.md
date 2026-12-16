@@ -6,7 +6,7 @@ Les demandes explicites de l’utilisateur priment sur ce document.
 
 ## État
 
-16 décembre 2026 : plan, specs et maquette validés ; lot 1 codé (0.1.0), dépôt public `gharel/boussole`, publié sur gharel.github.io/boussole. Lot 2 (specs 005 et 004 « avancé ») : à lancer sur demande.
+16 décembre 2026 : plan, specs et maquette validés ; lots 1, 2 et 3 codés (0.2.0, specs 001 à 007), dépôt public `gharel/boussole`, publié sur gharel.github.io/boussole.
 
 ## Le produit
 
@@ -34,6 +34,7 @@ Application web installable, en français, gratuite, sans compte : leçons court
 - Preact, signaux, TypeScript strict, Vite. Pas de base locale : `localStorage` (`boussole:etat`, `src/domaine/sauvegarde.ts`).
 - `src/domaine/` : calculs purs, testés. `src/graphiques/` : SVG écrit ici. `src/donnees/` : textes et leçons. `src/ecrans/` : écrans.
 - `npm run cours` écrit `donnees-sources/*.csv` (copie contrôlée de chaque source), puis `public/donnees/*.json`. Une source en panne garde sa dernière copie. Le flux `pages.yml` le fait chaque jour.
+- Le fichier importé (spec 007) est le placement `me` : sa série s’ajoute aux cours sur l’appareil (`src/domaine/fichier.ts`), jamais dans le dépôt.
 - Les cours sont hors du précache : `src/app/etat.ts` les garde et les rafraîchit sans demander de mise à jour.
 - `tests/figes/` : sources figées au 16 décembre 2026 pour les chiffres de contrôle. Ne pas les rafraîchir.
 - Avant de pousser : `npm run check` et `npm run test:e2e`. Un push sur `main` publie.

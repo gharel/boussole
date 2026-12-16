@@ -1,5 +1,5 @@
 /* Marque, puis couleurs de données : une par placement, toujours avec son nom */
-:root{--marque:oklch(0.5 0.102 92);--marque-sombre:oklch(0.8 0.14 92);--us:#257de0;--btc:#f47230;--fr:#00b894;--or:#f2a600;--ob:#ee7fac;--ep:#008a17}
+:root{--me:var(--muted-foreground);--marque:oklch(0.5 0.102 92);--marque-sombre:oklch(0.8 0.14 92);--us:#257de0;--btc:#f47230;--fr:#00b894;--or:#f2a600;--ob:#ee7fac;--ep:#008a17}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--us:#338ced;--btc:#e76624;--fr:#00a888;--or:#d28e05;--ob:#e24d8b;--ep:#0aac23}}
 :root[data-theme=dark]{--us:#338ced;--btc:#e76624;--fr:#00a888;--or:#d28e05;--ob:#e24d8b;--ep:#0aac23}
 *{box-sizing:border-box}
@@ -23,7 +23,7 @@ main{outline:none;padding:24px 16px calc(96px + env(safe-area-inset-bottom));max
 main>*,.pile>*{min-width:0}
 .pile{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);align-content:start}
 .tete{display:grid;gap:8px}
-.nav{position:fixed;inset:auto 0 0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);background:var(--background);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+.nav{position:fixed;inset:auto 0 0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--background);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
 .nav a{display:grid;justify-items:center;gap:3px;padding:8px 0;font-size:12px;font-weight:500;text-decoration:none;color:var(--muted-foreground);min-height:56px}
 .nav a[aria-current]{color:var(--foreground)}
 .nav a[aria-current] svg{color:var(--primary)}
@@ -83,7 +83,7 @@ details summary{cursor:pointer;font-weight:500;font-size:14px;padding:12px 0}
 .gr:focus-visible{outline:2px solid var(--ring);outline-offset:4px;border-radius:8px}
 .gr text{font:400 12px var(--font-sans);fill:var(--muted-foreground);font-variant-numeric:tabular-nums}
 .gr text.nom{fill:var(--foreground);font-weight:500}
-.bulle{position:absolute;top:0;pointer-events:none;background:var(--popover);border:1px solid var(--border);box-shadow:var(--shadow-md);border-radius:8px;padding:8px 10px;font-size:13px;display:none;white-space:nowrap;z-index:2}
+.bulle{position:absolute;top:0;pointer-events:none;background:var(--popover);border:1px solid var(--border);box-shadow:var(--shadow-md);border-radius:8px;padding:8px 10px;font-size:13px;white-space:nowrap;z-index:2}
 .bulle div{display:flex;gap:8px;align-items:center}
 .trait{width:16px;height:0;border-top:3px solid;display:inline-block;flex:none}
 .leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
@@ -178,3 +178,19 @@ dialog.dialogue::backdrop{background:rgb(0 0 0 / .45)}
   .haut{gap:6px;padding:0 12px}
 }
 @media(max-width:359px){.bouton-theme{display:none}}
+
+/* Rejouer */
+.duo{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+.champs{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.champs .ui-field{align-content:end}
+.champs .ui-select{width:100%}
+.part{display:grid;grid-template-columns:minmax(0,1fr) 120px 48px;gap:12px;align-items:center;font-size:14px}
+.part label{overflow-wrap:anywhere}
+.part output{text-align:right}
+.inter{display:flex;gap:12px;align-items:center;min-height:44px;font-size:14px;cursor:pointer}
+.mes.deux{grid-template-columns:repeat(2,minmax(0,1fr))}
+.enregistre{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:14px 16px}
+.liste .enregistre .corps{flex:1 1 220px}
+.rang .bas{align-self:flex-end}
+@media(max-width:380px){.part{grid-template-columns:minmax(0,1fr) 84px 42px}}
+@media(min-width:1100px){.duo{grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:40px;align-items:start}}

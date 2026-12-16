@@ -250,6 +250,12 @@ export function EcranLecon({ id }: { id: string }) {
         {l.reglage && <ChangerLeTaux />}
         {g && (
           <section class="pile">
+            {g.avant && (
+              <>
+                <h2>{g.avant.titre}</h2>
+                {g.avant.dessin(c)}
+              </>
+            )}
             <h2>{g.titre}</h2>
             {g.legende && (
               <div class="leg">
@@ -274,8 +280,8 @@ export function EcranLecon({ id }: { id: string }) {
           </ul>
         </section>
         <Questions lecon={l} />
-        <a class="ui-btn auto" href={suivante ? `#lecon/${suivante.id}` : '#marches'}>
-          {suivante ? 'Leçon suivante' : 'Voir les marchés'}
+        <a class="ui-btn auto" href={suivante ? `#lecon/${suivante.id}` : '#rejouer'}>
+          {suivante ? 'Leçon suivante' : 'Rejouer le passé'}
         </a>
       </article>
       <Pied />

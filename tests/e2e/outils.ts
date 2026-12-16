@@ -19,7 +19,7 @@ export const test = base.extend<{ erreurs: string[] }>({
 });
 export { expect };
 
-export const ECRANS = ['#apprendre', '#marches', '#fiche/us', '#fiche/btc', '#fiche/or', '#fiche/ob', '#fiche/ep', '#fiche/rien', '#comparer', '#comparer/us-ob-or-btc/10/xpf/baisses/reel', '#lexique', '#reglages', '#sources', ...LECONS.map((l) => `#lecon/${l.id}`)];
+export const ECRANS = ['#apprendre', '#marches', '#fiche/us', '#fiche/btc', '#fiche/or', '#fiche/ob', '#fiche/ep', '#fiche/rien', '#comparer', '#comparer/us-ob-or-btc/10/xpf/baisses/reel', '#fiche/me', '#rejouer', '#lexique', '#reglages', '#sources', ...LECONS.map((l) => `#lecon/${l.id}`)];
 export const TAILLES = [
   { width: 320, height: 640 },
   { width: 390, height: 844 },

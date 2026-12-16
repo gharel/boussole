@@ -16,6 +16,8 @@ interface Props {
   lignes: Ligne[];
   /** Dates : cours et rang du premier mois. Sans elles, un point vaut un an (« An 5 »). */
   dates?: { cours: Cours; x0: number };
+  /** Sans dates, un point vaut un mois : période cachée d’« À l’aveugle ». */
+  enMois?: boolean;
   hauteur?: number;
   log?: boolean;
   /** Le haut est à zéro : vue des baisses. */
@@ -27,7 +29,7 @@ interface Props {
 
 const etroit = () => matchMedia('(max-width: 499px)').matches;
 
-export function Courbe({ titre, lignes, dates, hauteur, log = false, baisses = false, format = (v) => somme(v), formatAxe = (v) => sommeAxe(v), reperes = [] }: Props) {
+export function Courbe({ titre, lignes, dates, enMois = false, hauteur, log = false, baisses = false, format = (v) => somme(v), formatAxe = (v) => sommeAxe(v), reperes = [] }: Props) {
   const [petit] = useState(etroit);
   const H = hauteur ?? (petit ? 240 : 320);
   const n = lignes[0]?.valeurs.length ?? 0;
@@ -38,9 +40,14 @@ export function Courbe({ titre, lignes, dates, hauteur, log = false, baisses = f
   const droite = (W: number) => (lignes.length > 1 && W > 600 ? 170 : 8);
   const X = (i: number, W: number) => MARGES.gauche + (i * (W - MARGES.gauche - droite(W))) / Math.max(1, n - 1);
   const Y = (v: number) => MARGES.haut + ((z(maxi) - z(v)) * (H - MARGES.haut - MARGES.bas)) / (z(maxi) - z(mini) || 1);
-  const quand = (i: number) => (dates ? dates.cours.date(dates.x0 + i) : i === 0 ? 'Au début' : `Après ${i} ${i > 1 ? 'ans' : 'an'}`);
+  const quand = (i: number) => (dates ? dates.cours.date(dates.x0 + i) : i === 0 ? 'Au début' : enMois ? `Mois ${i}` : `Après ${i} ${i > 1 ? 'ans' : 'an'}`);
 
   const axeTemps = (W: number) => {
+    if (enMois) {
+      return Array.from({ length: n }, (_, i) => i)
+        .filter((i) => i % (n > 36 && W < 500 ? 12 : n > 24 ? 6 : 3) === 0)
+        .map((i) => ({ x: X(i, W), texte: i ? String(i) : 'Mois 0', ancre: i === n - 1 ? 'end' : 'middle' }));
+    }
     if (!dates) {
       return Array.from({ length: n }, (_, i) => i)
         .filter((i) => i % (n > 12 ? 5 : 2) === 0)

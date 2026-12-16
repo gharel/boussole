@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Cours } from '../../src/domaine/cours.ts';
 import { PLACEMENTS } from '../../src/domaine/types.ts';
-import { LECON, LECONS } from '../../src/donnees/lecons';
+import { LECON, LECONS, NIVEAUX } from '../../src/donnees/lecons';
 import { LEXIQUE } from '../../src/donnees/lexique.ts';
 import { LIRE } from '../../src/donnees/lire.ts';
 import { PLACEMENT } from '../../src/donnees/placements.ts';
@@ -12,10 +12,10 @@ const mots = (phrase: string) => phrase.split(/\s+/).filter((m) => /[\p{L}\d]/u.
 const phrases = (t: string) => t.split(/(?<=[.!?:])\s+/);
 
 describe('leçons', () => {
-  it('12 leçons, 6 par niveau, chacune avec 3 questions dont la bonne réponse existe', () => {
-    expect(LECONS).toHaveLength(12);
-    expect(LECONS.filter((l) => l.niveau === 'debutant')).toHaveLength(6);
-    expect(LECON.size).toBe(12);
+  it('18 leçons, 6 par niveau, chacune avec 3 questions dont la bonne réponse existe', () => {
+    expect(LECONS).toHaveLength(18);
+    for (const n of NIVEAUX) expect(LECONS.filter((l) => l.niveau === n.id)).toHaveLength(6);
+    expect(LECON.size).toBe(18);
     for (const l of LECONS) {
       expect(l.questions, l.id).toHaveLength(3);
       for (const q of l.questions) expect(q.reponses[q.bonne], q.texte).toBeDefined();

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import { Apprendre, EcranLecon, Lexique } from '../ecrans/Apprendre';
 import { Comparer } from '../ecrans/Comparer';
 import { Fiche, Marches } from '../ecrans/Marches';
+import { Rejouer } from '../ecrans/Rejouer';
 import { Reglages, Sources } from '../ecrans/Reglages';
 import { BoutonInstaller, BoutonTheme, LienPerso } from './boutons';
 import { chargerCours, cours, echec, route } from './etat';
@@ -21,6 +22,8 @@ function Ecran({ r }: { r: Route }) {
       return <Fiche key={r.id} id={r.id} />;
     case 'comparer':
       return <Comparer adresse={r.adresse} />;
+    case 'rejouer':
+      return <Rejouer />;
     case 'lexique':
       return <Lexique />;
     case 'reglages':

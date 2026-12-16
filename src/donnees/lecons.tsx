@@ -2,8 +2,10 @@
 // Les sommes tirées des cours sont calculées ici, jamais recopiées. Un exemple inventé le dit.
 import type { VNode } from 'preact';
 import { rebaser, type Cours } from '../domaine/cours.ts';
-import { duree, pourcent, somme } from '../domaine/format.ts';
+import { duree, nombre, pourcent, somme } from '../domaine/format.ts';
 import { baisses } from '../domaine/mesures.ts';
+import type { Niveau } from '../domaine/sauvegarde.ts';
+import { rejouer } from '../domaine/scenario.ts';
 import type { CleSerie } from '../domaine/types.ts';
 import { Courbe } from '../graphiques/Courbe';
 import type { Lecture } from './lire.ts';
@@ -16,13 +18,15 @@ export interface Question {
 }
 export interface Lecon {
   id: string;
-  niveau: 'debutant' | 'intermediaire';
+  niveau: Niveau;
   titre: string;
   savoir: string[];
   exemple: (c: Cours) => string[];
   graphique?: {
     titre: string;
     lecture: Lecture;
+    /** Premier graphique, à comparer avec le second. */
+    avant?: { titre: string; dessin: (c: Cours) => VNode };
     legende?: { nom: string; couleur: string; tirets?: boolean }[];
     /** Absent pour la leçon des chandeliers : l’écran construit la bougie par étapes. */
     dessin?: (c: Cours) => VNode;
@@ -37,6 +41,7 @@ export interface Lecon {
 export const NIVEAUX = [
   { id: 'debutant', nom: 'Débutant', pour: 'Vous n’avez jamais investi. Commencez ici.' },
   { id: 'intermediaire', nom: 'Intermédiaire', pour: 'Vous connaissez les actions et les obligations.' },
+  { id: 'avance', nom: 'Avancé', pour: 'Vous voulez comparer et comprendre les détails.' },
 ] as const;
 
 const q = (texte: string, reponses: string[], bonne: number, explication: string): Question => ({ texte, reponses, bonne, explication });
@@ -77,6 +82,32 @@ function partage(c: Cours) {
   const or = suite('or');
   const ob = suite('ob');
   return { depart, bas: Math.min(84, m.a - m.de), actions, partage: actions.map((v, i) => (v + (or[i] ?? 0) + (ob[i] ?? 0)) / 3) };
+}
+
+/** Courbe des baisses d’un placement, sur toute la période. */
+const dessinBaisses = (titre: string, k: CleSerie, hauteur = 220) => (c: Cours) => {
+  const f = c.fenetre(k, 20);
+  return (
+    <Courbe
+      titre={titre}
+      hauteur={hauteur}
+      baisses
+      dates={{ cours: c, x0: f.x0 }}
+      lignes={[{ nom: 'Baisse', valeurs: baisses(f.valeurs), couleur: `var(--${k})` }]}
+      format={(v) => pourcent(v)}
+      formatAxe={(v) => pourcent(v, 0)}
+    />
+  );
+};
+
+/** 12 000 € en une fois, ou 100 € par mois pendant 120 mois, en actions des États-Unis, dès janvier 2007. */
+function fois(c: Cours) {
+  const base = { devise: 'eur', annee: 2007, mois: 0, frais: 0, parts: { us: 100 }, equilibre: false } as const;
+  const suite = (somme: number, mensuel: number) => {
+    const r = rejouer(c, { ...base, somme, mensuel });
+    return 'refus' in r ? [] : r.valeurs.slice(0, 120);
+  };
+  return { x0: c.rang(2007, 0), unique: suite(12000, 0), mensuel: suite(100, 100) };
 }
 
 export const LECONS: Lecon[] = [
@@ -337,6 +368,177 @@ export const LECONS: Lecon[] = [
       q('Vous partagez votre argent entre trois placements. Pouvez-vous perdre ?', ['Non, jamais', 'Oui, mais un seul échec fait moins mal'], 1, 'Le risque est plus petit. Il existe toujours.'),
       q('Vous avez 5 actions de 5 banques. Votre argent est-il bien partagé ?', ['Oui, il y a 5 actions', 'Non, elles peuvent baisser ensemble'], 1, 'Des placements qui se ressemblent baissent souvent en même temps.'),
       q('Que veut dire diversifier ?', ['Partager son argent entre plusieurs placements', 'Changer de placement chaque jour'], 0, 'L’idée est de ne pas dépendre d’un seul placement.'),
+    ],
+  },
+
+  {
+    id: 'crypto',
+    niveau: 'avance',
+    titre: 'Les cryptomonnaies',
+    savoir: ['Une cryptomonnaie est une monnaie numérique.', 'Le bitcoin est la plus connue.', 'Aucun État ne la garantit.', 'Elle ne verse pas d’intérêts.', 'Son prix peut beaucoup changer en une journée.', 'Vous perdez vos codes d’accès : vous pouvez perdre tout votre argent.'],
+    exemple: (c) => {
+      const x = creux(c, 'btc');
+      return [`Vous placez 100 € en bitcoin en ${x.de}.`, `En ${x.a}, il vous reste ${x.reste}.`, 'D’autres très fortes baisses ont suivi.'];
+    },
+    graphique: { titre: 'Les baisses du bitcoin', lecture: 'baisses', dessin: dessinBaisses('Les baisses du bitcoin', 'btc', 240) },
+    retenir: ['Les baisses sont très fortes et arrivent souvent.', 'Vous pouvez perdre tout votre argent.'],
+    questions: [
+      q('Qui garantit la valeur du bitcoin ?', ['La banque centrale', 'Personne', 'L’État'], 1, 'Son prix dépend seulement de ce que les acheteurs acceptent de payer.'),
+      q('Vous perdez vos codes d’accès. Que se passe-t-il ?', ['La banque vous en donne d’autres', 'Vous pouvez perdre tout votre argent'], 1, 'Personne ne peut retrouver vos codes à votre place.'),
+      q('Le bitcoin a beaucoup monté dans le passé. Va-t-il encore monter ?', ['Oui', 'Non', 'On ne sait pas'], 2, 'Le passé ne dit pas l’avenir.'),
+    ],
+  },
+  {
+    id: 'change',
+    niveau: 'avance',
+    titre: 'L’euro et le dollar',
+    savoir: ['Les actions des États-Unis se paient en dollars.', 'Vous comptez en euros. Il faut donc changer la monnaie.', 'Le prix du dollar change chaque jour.', 'Le dollar monte : votre placement vaut plus d’euros.', 'Le dollar baisse : votre placement vaut moins d’euros.', 'Le franc Pacifique suit l’euro : 1 000 XPF valent toujours 8,38 €.'],
+    exemple: () => ['Votre action vaut 100 dollars. Son prix ne bouge pas.', 'Un euro vaut 1 dollar : vous avez 100 €.', 'Plus tard, un euro vaut 1,25 dollar : vous avez 80 €.', 'Vous perdez 20 € à cause de la monnaie.', 'Cet exemple est inventé.'],
+    graphique: {
+      titre: 'Le prix de 1 € en dollars',
+      lecture: 'change',
+      dessin: (c) => {
+        const f = c.fenetre('fx', 20);
+        const prix = (v: number) => `${nombre(v, 2)}\u00a0$`;
+        return <Courbe titre="Le prix de 1 € en dollars" hauteur={230} dates={{ cours: c, x0: f.x0 }} lignes={[{ nom: '1 €', valeurs: f.valeurs, couleur: 'var(--foreground)' }]} format={prix} formatAxe={prix} />;
+      },
+    },
+    retenir: ['Un placement en dollars a deux mouvements : son prix et la monnaie.', 'La monnaie peut ajouter un gain ou une perte.'],
+    questions: [
+      q('Le dollar baisse. Votre action en dollars ne bouge pas. En euros, vous avez…', ['moins', 'plus', 'pareil'], 0, 'Chaque dollar vaut moins d’euros.'),
+      q('Votre action monte en dollars. Pouvez-vous perdre en euros ?', ['Non, c’est impossible', 'Oui, si le dollar baisse beaucoup'], 1, 'La perte sur la monnaie peut être plus grande que le gain sur le prix.'),
+      q('Vous comptez en francs Pacifique. Le dollar change-t-il la valeur de votre placement ?', ['Oui, comme pour l’euro', 'Non'], 0, 'Le franc Pacifique suit l’euro. Il bouge donc de la même façon face au dollar.'),
+    ],
+  },
+  {
+    id: 'dividendes',
+    niveau: 'avance',
+    titre: 'Les dividendes',
+    savoir: ['Une entreprise gagne de l’argent.', 'Elle peut en verser une partie à ceux qui ont des actions. C’est le dividende.', 'Vous pouvez dépenser cet argent.', 'Vous pouvez aussi racheter des actions avec. On dit : réinvestir.', 'Un graphique sans dividendes montre moins que le vrai gain.'],
+    exemple: (c) => [`Vous placez 100 € en actions des États-Unis, en ${debut(c, 'us')}.`, `Sans les dividendes, vous avez ${fin(c, 'usp')} en ${dernier(c, 'usp')}.`, `Avec les dividendes réinvestis, vous avez ${fin(c, 'us')}.`],
+    graphique: {
+      titre: 'Ce que les dividendes ajoutent',
+      lecture: 'courbe',
+      legende: [
+        { nom: 'Avec dividendes', couleur: 'var(--us)' },
+        { nom: 'Sans dividendes', couleur: 'var(--btc)', tirets: true },
+      ],
+      dessin: (c) => {
+        const f = cent(c, 'us');
+        return (
+          <Courbe
+            titre="Ce que les dividendes ajoutent"
+            hauteur={250}
+            dates={{ cours: c, x0: f.x0 }}
+            lignes={[
+              { nom: 'Avec dividendes', valeurs: f.valeurs, couleur: 'var(--us)' },
+              { nom: 'Sans dividendes', valeurs: cent(c, 'usp').valeurs, couleur: 'var(--btc)', tirets: '6 4' },
+            ]}
+          />
+        );
+      },
+    },
+    retenir: ['Demandez toujours : avec ou sans dividendes ?', 'Comparez des graphiques faits de la même façon.'],
+    questions: [
+      q('Un graphique ne compte pas les dividendes. Le vrai gain est…', ['plus petit', 'plus grand ou égal', 'impossible'], 1, 'Les dividendes s’ajoutent au prix.'),
+      q('Que veut dire réinvestir ?', ['Racheter des actions avec les dividendes', 'Vendre toutes ses actions'], 0, 'Les nouvelles actions peuvent aussi verser des dividendes.'),
+      q('Une entreprise verse-t-elle toujours un dividende ?', ['Oui, c’est obligatoire', 'Non, elle choisit'], 1, 'Elle peut le baisser ou l’arrêter.'),
+    ],
+  },
+  {
+    id: 'frais',
+    niveau: 'avance',
+    titre: 'Les frais',
+    savoir: ['Les frais sont l’argent que vous payez pour un placement.', 'Beaucoup de frais sont retirés chaque année.', 'Ils semblent petits.', 'Après 20 ans, ils peuvent coûter très cher.'],
+    exemple: () => ['Vous placez 100 €. Le placement rapporte 5 € pour 100 € chaque année, avant les frais.', `Avec 30 centimes de frais par an pour 100 €, vous avez ${somme(100 * (1.05 * 0.997) ** 20)} après 20 ans.`, `Avec 2 € de frais par an pour 100 €, vous avez ${somme(100 * (1.05 * 0.98) ** 20)}.`, 'Cet exemple est inventé.'],
+    graphique: {
+      titre: 'Petits frais et gros frais',
+      lecture: 'courbe',
+      legende: [
+        { nom: '30 centimes de frais', couleur: 'var(--us)' },
+        { nom: '2 € de frais', couleur: 'var(--btc)', tirets: true },
+      ],
+      dessin: () => (
+        <Courbe
+          titre="Petits frais et gros frais"
+          hauteur={240}
+          lignes={[
+            { nom: '30 centimes de frais', valeurs: annees(20, (i) => 100 * (1.05 * 0.997) ** i), couleur: 'var(--us)' },
+            { nom: '2 € de frais', valeurs: annees(20, (i) => 100 * (1.05 * 0.98) ** i), couleur: 'var(--btc)', tirets: '6 4' },
+          ]}
+        />
+      ),
+    },
+    retenir: ['Regardez les frais avant de choisir.', 'Vous payez les frais même quand le placement baisse.'],
+    questions: [
+      q('Votre placement baisse cette année. Payez-vous des frais ?', ['Oui', 'Non'], 0, 'Les frais annuels sont retirés les bonnes et les mauvaises années.'),
+      q('Deux ETF copient la même liste. L’un a plus de frais. Lequel garde le plus de votre argent ?', ['Celui qui a plus de frais', 'Celui qui a moins de frais'], 1, 'La liste est la même. La différence vient surtout des frais.'),
+      q('Pourquoi de petits frais comptent-ils après 20 ans ?', ['Ils sont retirés chaque année', 'Ils sont payés une seule fois'], 0, 'L’argent retiré ne rapporte plus rien les années suivantes.'),
+    ],
+  },
+  {
+    id: 'versements',
+    niveau: 'avance',
+    titre: 'Investir en une fois ou chaque mois',
+    savoir: ['Vous pouvez placer toute votre somme le même jour.', 'Vous pouvez aussi placer un peu chaque mois.', 'Chaque mois, le prix est différent.', 'Vous évitez de tout acheter au plus haut.', 'Mais si le prix monte sans arrêt, vous gagnez moins.'],
+    exemple: (c) => {
+      const d = fois(c);
+      return [
+        'Vous avez 12 000 €. Vous choisissez les actions des États-Unis, en janvier 2007.',
+        `En une fois : vous avez ${somme(d.unique.at(-1) ?? 0)} en ${c.date(d.x0 + d.unique.length - 1)}. Au pire moment, il restait ${somme(Math.min(...d.unique))}.`,
+        `Avec 100 € par mois pendant 10 ans : vous avez ${somme(d.mensuel.at(-1) ?? 0)}.`,
+        'Avec un autre départ, le résultat change. Essayez dans Rejouer.',
+      ];
+    },
+    graphique: {
+      titre: '12 000 € en une fois, ou 100 € par mois',
+      lecture: 'courbe',
+      legende: [
+        { nom: 'En une fois', couleur: 'var(--us)' },
+        { nom: 'Chaque mois', couleur: 'var(--btc)', tirets: true },
+      ],
+      dessin: (c) => {
+        const d = fois(c);
+        return (
+          <Courbe
+            titre="12 000 € en une fois, ou 100 € par mois"
+            hauteur={250}
+            dates={{ cours: c, x0: d.x0 }}
+            lignes={[
+              { nom: 'En une fois', valeurs: d.unique, couleur: 'var(--us)' },
+              { nom: 'Chaque mois', valeurs: d.mensuel, couleur: 'var(--btc)', tirets: '6 4' },
+            ]}
+          />
+        );
+      },
+    },
+    retenir: ['En une fois : tout dépend plus du jour choisi.', 'Chaque mois : l’effet du jour choisi est plus petit.'],
+    questions: [
+      q('Pourquoi placer un peu chaque mois ?', ['Pour être sûr de gagner', 'Pour ne pas dépendre d’un seul jour'], 1, 'Vous achetez à des prix différents. Le gain n’est jamais sûr.'),
+      q('Le prix monte sans arrêt. Quelle méthode gagne le plus ?', ['En une fois', 'Chaque mois'], 0, 'Tout votre argent profite de la hausse dès le premier jour.'),
+      q('Le prix baisse juste après votre premier achat. Quelle méthode perd le moins ?', ['En une fois', 'Chaque mois'], 1, 'Une petite partie seulement de votre argent était placée.'),
+    ],
+  },
+  {
+    id: 'log',
+    niveau: 'avance',
+    titre: 'L’échelle logarithmique',
+    savoir: ['Sur un graphique normal, chaque trait ajoute la même somme : 100, 200, 300.', 'Sur une échelle logarithmique, chaque étape multiplie : 1, 10, 100.', 'Elle aide à voir un placement qui a été multiplié de nombreuses fois.', 'Elle montre mieux les anciennes baisses.', 'Mais elle fait paraître les gains récents plus petits.'],
+    exemple: () => ['Voici les mêmes actions, dessinées de deux façons.', 'En haut, la baisse de 2008 se voit à peine.', 'En bas, elle se voit bien.'],
+    graphique: {
+      titre: 'Échelle logarithmique',
+      lecture: 'log',
+      avant: { titre: 'Échelle normale', dessin: seule('Actions des États-Unis, échelle normale', 'us', 'Actions', 'var(--us)', 200) },
+      dessin: (c) => {
+        const f = cent(c, 'us');
+        return <Courbe titre="Actions des États-Unis, échelle logarithmique" hauteur={200} log dates={{ cours: c, x0: f.x0 }} lignes={[{ nom: 'Actions', valeurs: f.valeurs, couleur: 'var(--us)' }]} />;
+      },
+    },
+    retenir: ['Regardez les nombres à gauche avant de lire la ligne.', 'Une même hauteur veut dire : multiplié par le même nombre.'],
+    questions: [
+      q('Sur une échelle logarithmique, passer de 10 à 100 prend la même hauteur que…', ['passer de 100 à 190', 'passer de 100 à 1 000'], 1, 'Dans les deux cas, la somme est multipliée par 10.'),
+      q('Pourquoi utiliser cette échelle ?', ['Pour mieux voir les anciennes baisses', 'Pour cacher les pertes', 'Pour prévoir les prix'], 0, 'Les petites sommes du début prennent plus de place.'),
+      q('Vous changez d’échelle. Votre gain change-t-il ?', ['Oui', 'Non'], 1, 'Seul le dessin change. Les sommes restent les mêmes.'),
     ],
   },
 ];

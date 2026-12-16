@@ -61,6 +61,9 @@ export function Marches() {
           );
         })}
       </div>
+      <p class="pt">
+        Votre placement n’est pas dans la liste ? <a href="#reglages">Ajoutez votre fichier de cours</a>
+      </p>
       <Pied />
     </>
   );

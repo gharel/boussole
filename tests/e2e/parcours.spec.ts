@@ -27,6 +27,7 @@ test('leçon des chandeliers : cinq étapes, puis lecture au clavier', async ({ 
   const g = page.getByRole('slider', { name: /Prix d’une once d’or/ });
   await g.focus();
   await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('.bulle')).toBeVisible();
   await expect(page.locator('.bulle')).toContainText('Plus haut');
   await expect(g).toHaveAttribute('aria-valuetext', /(Hausse|Baisse).*Début.*Plus bas/);
 });
@@ -97,4 +98,61 @@ test('première ouverture sans cours : message et nouvel essai', async ({ page, 
   await page.getByRole('button', { name: 'Réessayer' }).click();
   await expect(page.locator('h1')).toHaveText('Apprendre');
   erreurs.length = 0;
+});
+
+test('rejouer : total à 100 %, devise, enregistrement, réouverture', async ({ page }) => {
+  await ouvrir(page, '#rejouer');
+  await expect(page.getByText('Valeur finale').first()).toBeVisible();
+  await page.getByLabel('Or', { exact: true }).fill('20');
+  await expect(page.getByText(/Total\s: 110\s%/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pas encore de résultat' })).toBeVisible();
+  await page.getByLabel('Or', { exact: true }).fill('10');
+  await page.getByRole('button', { name: 'XPF' }).click();
+  await expect(page.getByLabel(/Somme de départ/)).toHaveValue('100000');
+  await page.getByLabel('Nom du scénario').fill('Prudent');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await page.getByLabel(/Somme de départ/).fill('500');
+  await page.reload();
+  await expect(page.getByLabel(/Somme de départ/)).toHaveValue('500');
+  await page.getByRole('button', { name: 'Ouvrir Prudent' }).click();
+  await expect(page.getByLabel(/Somme de départ/)).toHaveValue('100000');
+  await page.getByRole('button', { name: 'Supprimer Prudent' }).click();
+  await expect(page.getByRole('button', { name: 'Ouvrir Prudent' })).toHaveCount(0);
+});
+
+test('à l’aveugle : aucun indice avant la fin, puis la période', async ({ page }) => {
+  await ouvrir(page, '#rejouer');
+  const bloc = page.locator('section', { has: page.getByRole('heading', { name: 'À l’aveugle' }) });
+  await page.getByRole('button', { name: 'Lancer une période' }).click();
+  await bloc.getByRole('slider').focus();
+  for (let i = 0; i < 16; i++) {
+    const html = await bloc.evaluate((e) => e.outerHTML.replace(/ (d|x|y)="[^"]*"/g, ''));
+    expect(html).not.toMatch(/États-Unis|Obligation|Bitcoin|\bOr\b|20[012]\d|janvier|septembre|--(us|or|ob|btc)\b/);
+    const b = bloc.getByRole('button');
+    await b.nth(i === 2 ? 1 : i === 4 ? 2 : i === 6 ? 1 : 0).click();
+    await expect(b.first()).toBeFocused();
+  }
+  await expect(bloc.getByText(/C’était/)).toBeVisible();
+  await expect(bloc.getByText(/Sans rien faire/)).toBeVisible();
+});
+
+test('fichier de cours : ajout, fiche, comparaison, retrait', async ({ page }) => {
+  await ouvrir(page, '#reglages');
+  const choisir = (texte: string) => page.locator('#fichier-cours').setInputFiles({ name: 'Mon fonds.csv', mimeType: 'text/csv', buffer: Buffer.from(texte) });
+  await choisir('rien à lire');
+  await expect(page.getByText(/ne trouve pas de dates/)).toBeVisible();
+  await choisir('Date;Ouverture;Clôture\n' + Array.from({ length: 60 }, (_, i) => `15/${String((i % 12) + 1).padStart(2, '0')}/${2018 + Math.floor(i / 12)};1;${100 + i},5`).join('\n'));
+  await expect(page.getByText(/60\smois, de janvier 2018 à décembre 2022/)).toBeVisible();
+  await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+  await page.getByRole('link', { name: 'Voir sa fiche' }).click();
+  await expect(page.locator('h1')).toHaveText('Mon fonds');
+  await page.reload();
+  await expect(page.locator('h1')).toHaveText('Mon fonds');
+  await aller(page, '#comparer/us-me/5/eur/valeur');
+  await expect(page.getByRole('rowheader', { name: 'Mon fonds' }).first()).toBeVisible();
+  await aller(page, '#reglages');
+  await page.getByRole('button', { name: 'Retirer' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Retirer' }).click();
+  await aller(page, '#marches');
+  await expect(page.getByText('Mon fonds')).toHaveCount(0);
 });

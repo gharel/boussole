@@ -116,7 +116,7 @@ export function calculer(s: Sources, aujourdhui: string): CoursMensuels {
   const mois: string[] = [];
   for (let m = DEPUIS; m < moisCourant; m = moisSuivant(m)) mois.push(m);
 
-  const o: Record<CleSerie, (number | null)[]> = { us: [], usp: [], fr: [], or: [], ob: [], btc: [], ep: [], prix: [], fx: [] };
+  const o: Record<Exclude<CleSerie, 'me'>, (number | null)[]> = { us: [], usp: [], fr: [], or: [], ob: [], btc: [], ep: [], prix: [], fx: [] };
   let us: number | null = 1;
   let ob: number | null = 1;
   let ep: number | null = 1;

@@ -13,5 +13,6 @@ test('iPhone : écrans sans débordement, lecture au doigt', async ({ page }) =>
   }
   await aller(page, '#fiche/or');
   await page.getByRole('slider').tap();
+  await expect(page.locator('.bulle')).toBeVisible();
   await expect(page.locator('.bulle')).toContainText('XPF');
 });
