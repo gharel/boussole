@@ -7,7 +7,7 @@ Testées le 16 décembre 2026 par de vraies requêtes. Période de référence :
 | Donnée | Source | Profondeur, pas | Réutilisation |
 |---|---|---|---|
 | Actions États-Unis (S&P 500), dividendes, prix | Robert Shiller, par `datasets/s-and-p-500` | 1871, mensuel (moyenne) | PDDL posée par le mainteneur ; pas de licence explicite à l’origine. Dividendes connus jusqu’à septembre 2026 |
-| Actions France, Allemagne, Royaume-Uni, Japon | OCDE, indices de cours | 2006 au moins, mensuel | **Non confirmée : série retenue, ni téléchargée ni publiée.** Conditions illisibles (erreur 403), FRED indique « citation required ». Sans dividendes ; ce n’est ni le CAC 40 ni le DAX |
+| Actions France, Allemagne, Royaume-Uni, Japon | OCDE, indices de cours | 2006 au moins, mensuel | **Non confirmée : série retenue, ni téléchargée ni publiée.** Vérifié le 16 décembre 2026 : l’OCDE permet la réutilisation, sauf droits de tiers que l’utilisateur doit vérifier. Or la fiche de la série ne nomme pas l’indice d’origine, sans doute celui d’une bourse. À garder masquée. Sans dividendes ; ce n’est ni le CAC 40 ni le DAX |
 | Or | Banque mondiale, Pink Sheet (`datasets/gold-prices`) | mensuel depuis 1960 | CC BY 4.0 sauf mention contraire, d’après des résultats de recherche (page des conditions non ouverte) |
 | Taux d’État français à 10 ans | BCE, série IRS | 1986, mensuel | libre avec citation, d’après des résultats de recherche (page des conditions non ouverte) |
 | Taux américain à 10 ans | FRED, DGS10 | 1962, quotidien | domaine public |
@@ -52,5 +52,9 @@ Les deux derniers dividendes américains manquants reprennent la dernière valeu
 | Autorisation à vérifier, liste noire incomplète, usurpations | [AMF, vérifications](https://www.amf-france.org/fr/espace-epargnants/proteger-son-epargne/faire-les-verifications) |
 | La DSF gère la plupart des impôts calédoniens | [DSF, missions](https://dsf.gouv.nc/la-dsf-propos/missions-et-services) |
 | Dividendes de sociétés calédoniennes : 20 % au total (IRVM 11,5 %, centimes et CCS) | [DSF, IRVM](https://dsf.gouv.nc/impots/limpot-sur-le-revenu-des-valeurs-mobilieres-irvm) |
-| Intérêts des dépôts : 8 % (IRCDC), avec exonérations non lues (article 555) | [DSF, IRCDC](https://dsf.gouv.nc/impots/impot-sur-le-revenu-des-creances-depots-et-cautionnements-ircdc) |
-| PEA : domicile fiscal en France ; Nouvelle-Calédonie non citée dans les pages lues | [Service Public, PEA](https://www.service-public.gouv.fr/particuliers/vosdroits/F2385) |
+| Intérêts des dépôts : 12 % au total (IRCDC 8 % et CCS 4 %). La page de la DSF ne cite que les 8 % | [DSF, IRCDC](https://dsf.gouv.nc/impots/impot-sur-le-revenu-des-creances-depots-et-cautionnements-ircdc), [IGF, rapport de septembre 2026](https://www.igf.gouv.fr/files/igf/files/contributed/Rapports%20de%20mission/2026/2026-E-047_Rapport-Caledonie.pdf), tableau 4 |
+| Exonérés : Livret A, foyers aux revenus inférieurs à 1 200 000 F par an (article 555) | Même rapport, annexe, tableau 7 |
+| Livret A : 1,70 % du 1er août 2026 au 31 janvier 2027 | [Société Générale Calédonienne](https://societegenerale.nc/fr/particuliers/epargner/livrets-depargne/livret/), arrêté du 28 juillet 2026 (NOR ECOT2619969A) |
+| Gains sur la vente de titres par un particulier : non imposés ; la mission propose de les taxer | Même rapport de l’IGF |
+| Dividende français versé à un Calédonien : retenue en France de 15 % au plus | [BOFiP, convention France et Nouvelle-Calédonie](https://bofip.impots.gouv.fr/bofip/1771-PGP.html), § 150 |
+| PEA : domicile fiscal en France, sous réserve des conventions. La convention sépare les résidents de France et de Nouvelle-Calédonie : « sans doute » pas de PEA, **déduction de ces deux textes**, aucun ne l’écrit tel quel | [BOFiP, PEA](https://bofip.impots.gouv.fr/bofip/1415-PGP.html), même convention |

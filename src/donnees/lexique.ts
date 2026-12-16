@@ -41,7 +41,7 @@ export const LEXIQUE: readonly (readonly [mot: string, sens: string])[] = [
   ['Investir', 'Placer de l’argent en espérant un gain, avec un risque de perte.'],
   ['Krach', 'Une chute très forte et très rapide des prix en bourse.'],
   ['Liquidité', 'La facilité à vendre vite un placement sans baisser son prix.'],
-  ['Livret A', 'Un compte d’épargne français. L’État fixe son taux et garantit l’argent déposé.'],
+  ['Livret A', 'Un compte d’épargne proposé en France et en Nouvelle-Calédonie. L’État fixe son taux et garantit l’argent déposé.'],
   ['Marché', 'L’ensemble des acheteurs et des vendeurs d’une même chose.'],
   ['Médiane', 'La valeur du milieu : la moitié des résultats est au-dessus, l’autre moitié est en dessous.'],
   ['Moins-value', 'La perte subie quand on vend moins cher que le prix d’achat.'],

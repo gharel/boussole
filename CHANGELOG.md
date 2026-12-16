@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.3.1 (16 décembre 2026)
+
+- Leçon sur la Nouvelle-Calédonie corrigée : les intérêts sont taxés à 12 % au total, et non 8 %.
+- Même leçon, ajouts : Livret A, gains sur la vente d’actions, dividendes français, règle du PEA, et leurs sources.
+
 ## 0.3.0 (16 décembre 2026)
 
 - Chiffres : dernier prix quotidien du bitcoin, 10 ans par défaut au lieu d’un départ à quelques centimes, barres à la même échelle dans Marchés, « Épargne au taux de la BCE ».

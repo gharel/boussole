@@ -26,8 +26,9 @@ Statut : codée en 0.3.0 le 16 décembre 2026. Les 16 points viennent de l’ana
 - Niveau « Se lancer » : argent de secours, dettes, durée, frais, questions à poser, Nouvelle-Calédonie. Chaque leçon cite ses sources (`docs/SOURCES.md`).
 
 ## Limites
-- Non trouvé dans une source officielle, donc dit ou laissé en question : le droit au PEA pour un résident calédonien, le Livret A en Nouvelle-Calédonie, l’ordre entre rembourser et placer.
-- Les règles d’impôt calédoniennes sont datées ; à relire une fois par an.
+- Vérifié en 0.3.1 : intérêts taxés à 12 % (et non 8 %), Livret A, gains sur titres, dividendes français, PEA. Le PEA est une déduction de deux textes, d’où « sans doute ».
+- Non trouvé dans une source officielle : l’ordre entre rembourser et placer, la taxe calédonienne sur un dividende étranger.
+- Les règles d’impôt calédoniennes sont datées ; à relire une fois par an, et au 1er février et au 1er août pour le taux du Livret A.
 
 ## Retiré
 - L’import d’un fichier de cours (spec 007), jugé sans intérêt par l’utilisateur.
