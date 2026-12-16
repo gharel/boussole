@@ -1,6 +1,6 @@
 # 009 : nouvelles valeurs et cours du jour
 
-Statut : parties A et B codées en 0.4.0 le 16 décembre 2026, à la demande de l’utilisateur. Partie C à vérifier avant publication.
+Statut : parties A et B codées en 0.4.0 le 16 décembre 2026, à la demande de l’utilisateur. Partie C codée en 0.6.0 le même jour.
 
 ## A. Nouvelles valeurs, avec leur passé
 - Ether (2015), polkadot (2020), argent (métal), obligation d’État américaine à 10 ans, dollar, euro.
@@ -20,4 +20,6 @@ Statut : parties A et B codées en 0.4.0 le 16 décembre 2026, à la demande de 
 ## C. Actions et ETF (Alphabet, Apple, Meta, Amazon, Microsoft, Nvidia, S&P 500, Nasdaq 100, CAC 40)
 - Aucune source gratuite n’autorise à rediffuser ces cours (Finnhub l’interdit, Yahoo et Nasdaq aussi). Voie retenue : le widget officiel TradingView, avec son attribution.
 - Limites : cours différés, pas de calcul possible (ni Comparer, ni Rejouer), adresse IP et page vues par TradingView.
-- À vérifier avant de publier : affichage des neuf valeurs, surtout le CAC 40, et rendu à 320 px.
+- Essai du 16 décembre 2026 : les six actions, SPY, QQQ et l’ETF Amundi CAC 40 (`EURONEXT:CAC`) s’affichent à 320 px. L’indice `TVC:CAC40` est refusé hors de TradingView.
+- Un seul cadre, `market-overview`, avec courbe et périodes (`src/app/ActionsEtf.tsx`). Le réglage « Cours du jour en direct » le coupe aussi. Les tests le simulent.
+- Pyth écarté : clé obligatoire depuis le 26 août 2026, à ne pas mettre dans une page web.

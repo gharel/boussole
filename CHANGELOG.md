@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.6.0 (16 décembre 2026)
+
+- Marchés : Alphabet, Apple, Meta, Amazon, Microsoft et Nvidia, et des ETF S&P 500, Nasdaq 100 et CAC 40, avec leur courbe. Cours en retard d’au moins 15 minutes, par TradingView (spec 009).
+
 ## 0.5.1 (16 décembre 2026)
 
 - Les chiffres en hausse sont en vert et les chiffres en baisse en rouge, sur tous les écrans (spec 011).

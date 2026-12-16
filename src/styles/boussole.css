@@ -262,3 +262,6 @@ dialog.dialogue::backdrop{background:rgb(0 0 0 / .45)}
 /* Chiffres en hausse ou en baisse : plus foncés que les bougies, pour rester lisibles en petit */
 .monte{color:var(--monte)}
 .descend{color:var(--descend)}
+
+/* Cadre TradingView : `color-scheme` clair, sinon fond blanc opaque en sombre */
+.cadre-tv{display:block;width:100%;border:0;color-scheme:light}

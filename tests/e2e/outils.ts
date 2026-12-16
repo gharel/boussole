@@ -9,6 +9,7 @@ export async function simulerDirect(context: BrowserContext): Promise<void> {
     const data = Object.entries(hier ? { btc: 45000, dot: 0.55, eth: 1400, eur: 1.08 } : { btc: 44000, dot: 0.54, eth: 1375, eur: 1.07 }).map(([asset, v]) => ({ asset, time: new Date(Date.now() - (hier ? 864e5 : 0)).toISOString(), ReferenceRateUSD: String(v) }));
     return r.fulfill({ json: { data }, headers: { 'access-control-allow-origin': '*' } });
   });
+  await context.route('https://www.tradingview-widget.com/**', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><html lang="fr"><title>TradingView</title><body><p>Cours simulés</p></body></html>' }));
   await context.route('https://api.gold-api.com/**', (r) => r.fulfill({ json: { currency: 'USD', price: r.request().url().endsWith('XAU') ? 3657.28 : 42.08, updatedAt: new Date().toISOString() }, headers: { 'access-control-allow-origin': '*' } }));
 }
 

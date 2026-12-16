@@ -6,7 +6,7 @@ Les demandes explicites de l’utilisateur priment sur ce document.
 
 ## État
 
-16 décembre 2026 : plan, specs et maquette validés ; 0.5.1 codée (specs 001 à 006, 008, 009 parties A et B, 010, 011 ; 007 retirée), dépôt public `gharel/boussole`, publié sur gharel.github.io/boussole.
+16 décembre 2026 : plan, specs et maquette validés ; 0.6.0 codée (specs 001 à 006, 008, 009, 010, 011 ; 007 retirée), dépôt public `gharel/boussole`, publié sur gharel.github.io/boussole.
 
 ## Le produit
 
@@ -25,11 +25,11 @@ Application web installable, en français, gratuite, sans compte : leçons court
 - **Icône** : `docs/identite/boussole.svg` (3b, « Nord et sud »), une seule source.
 - **Textes** : vouvoiement, phrases courtes, typographie française, espaces insécables avant `: ; ! ? %` et `€`, ni emoji ni tiret cadratin.
 - **Série plus courte que la période** : `Cours.periodePour` ouvre sur la plus longue période remplie. Jamais « 20 ans » par défaut pour le bitcoin, son départ à quelques centimes trompe (spec 008).
-- **Cours du jour** (spec 009) : `src/app/direct.ts`. Toujours avec son heure ou sa date. Aucune action ni ETF : pas de source gratuite qui autorise la rediffusion (Finnhub, Kraken et Coinbase écartés, voir `docs/SOURCES.md`).
+- **Cours du jour** (spec 009) : `src/app/direct.ts`. Toujours avec son heure ou sa date. Actions et ETF : seulement par le cadre TradingView (`src/app/ActionsEtf.tsx`), avec son attribution et son retard, sans calcul ; aucune source gratuite n’autorise la rediffusion (Finnhub, Kraken, Coinbase et Pyth écartés, voir `docs/SOURCES.md`).
 - **Leçons pratiques** (« Se lancer ») : une règle de droit ou d’impôt a une source officielle lue et une date ; sinon, l’écrire comme une question à poser.
 - **Leçons** : règles FALC de la spec 004. Ne jamais écrire « certifié FALC » sans relecture par des personnes concernées.
 - **Graphiques** : courbe pour suivre, chandeliers (bougies) pour le début, la fin, le plus haut et le plus bas. Pas de graphique empilé (refusé). Une bougie calculée sur des moyennes mensuelles le dit ; ne jamais inventer un plus haut ou un plus bas. Chaque graphique a son « Comment lire ce graphique ».
-- **Données personnelles** : sur l’appareil seulement. Seuls services appelés depuis l’appareil, à la demande de l’utilisateur : Coin Metrics et gold-api.com, sans identifiant, avec un réglage pour couper. Les tests e2e les simulent (`tests/e2e/outils.ts`).
+- **Données personnelles** : sur l’appareil seulement. Seuls services appelés depuis l’appareil, à la demande de l’utilisateur : Coin Metrics, gold-api.com et TradingView, sans identifiant, avec un réglage pour couper. Les tests e2e les simulent (`tests/e2e/outils.ts`).
 - **Specs** : une fonctionnalité nouvelle = un fichier validé avant le code.
 - **Tests muets** : navigateur lancé avec `--mute-audio`.
 

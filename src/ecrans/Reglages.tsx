@@ -69,7 +69,7 @@ export function Reglages() {
           <input class="ui-switch" type="checkbox" role="switch" checked={etat.value.direct} onChange={(e) => changer({ direct: e.currentTarget.checked })} />
           <span>Cours du jour en direct</span>
         </label>
-        <p class="att pt">Votre appareil demande les prix à Coin Metrics et à gold-api.com, toutes les 5 minutes. Ces services voient votre adresse Internet, comme tout site visité.</p>
+        <p class="att pt">Votre appareil demande les prix à Coin Metrics et à gold-api.com, toutes les 5 minutes. Les actions et les ETF viennent de TradingView, quand vous ouvrez Marchés. Ces services voient votre adresse Internet, comme tout site visité.</p>
       </section>
       <section class="pile">
         <h2>Vos données</h2>
@@ -187,7 +187,8 @@ export function Sources() {
         <ul class="puces-texte">
           <li>Les impôts ne sont pas comptés. Les frais le sont seulement dans Rejouer.</li>
           <li>Le prix du jour est un repère. Votre courtier ou votre plateforme affiche un autre prix.</li>
-          <li>Les actions et les taux n’ont pas de direct. Le taux américain change chaque jour ouvré, le taux français chaque mois.</li>
+          <li>Les actions et les ETF du jour sont affichés par TradingView, avec du retard. Ils ne servent à aucun calcul.</li>
+          <li>Les taux n’ont pas de direct. Le taux américain change chaque jour ouvré, le taux français chaque mois.</li>
           <li>Vingt ans, c’est une seule histoire. La suite peut être très différente.</li>
         </ul>
       </section>

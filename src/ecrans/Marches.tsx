@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { ActionsEtf } from '../app/ActionsEtf';
 import { Affichage, Choix, Choisir, Lire, Mesures, Pied, Reglages, Retour, SiJeGarde } from '../app/composants';
 import { actualiserDirect, cotes, suivi } from '../app/direct';
 import { cours, derniers, etat, jours } from '../app/etat';
@@ -140,6 +141,7 @@ export function Marches() {
         <p class="att">Les prix du jour, puis ce qu’ils ont donné sur plusieurs années.</p>
       </div>
       <Aujourdhui c={c} />
+      <ActionsEtf />
       <div class="tete">
         <h2>Sur plusieurs années</h2>
         <p class="att">Le gain sur la période, puis ce que devenaient {somme(DEVISE[choisie].base, choisie)} au pire et au meilleur moment. Touchez un moment pour voir ses dates. Dernier mois : {c.date(fin)}.</p>

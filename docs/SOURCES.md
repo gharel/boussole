@@ -34,7 +34,8 @@ Le CSV GitHub de Coin Metrics s’arrête en mai 2026 : utiliser l’API.
 | Finnhub (actions américaines) | partage des données interdit sans accord écrit |
 | Kraken | aucune autorisation d’affichage trouvée, conditions générales restrictives |
 | Coinbase | conditions illisibles par nos outils (403) |
-| Widget TradingView (actions, ETF) | à vérifier : attribution obligatoire, cours différés, Euronext absent de la liste lue |
+| Pyth (actions, ETF) | [clé obligatoire depuis le 26 août 2026](https://docs.pyth.network/pro/pyth-core-upgrade), interdite dans une page web |
+| Indice CAC 40 dans un widget TradingView | refusé hors de TradingView : ETF Amundi CAC 40 à la place |
 | Stooq | contrôle anti-robot |
 | S&P 500 sur FRED | 10 ans seulement |
 | Nasdaq Composite, Nikkei 225 | accord préalable exigé pour rediffuser |

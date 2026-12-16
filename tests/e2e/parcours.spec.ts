@@ -73,7 +73,8 @@ test('cours du jour : prix, rafraîchissement, coupure, panne', async ({ page, c
   await aller(page, '#reglages');
   await page.getByLabel('Cours du jour en direct').uncheck();
   await aller(page, '#marches');
-  await expect(page.getByText(/Le direct est coupé/)).toBeVisible();
+  await expect(page.getByText(/Le direct est coupé/)).toHaveCount(2);
+  await expect(page.locator('.cadre-tv')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Actualiser' })).toHaveCount(0);
   await page.clock.fastForward('10:00');
   expect(appels).toBe(4);
