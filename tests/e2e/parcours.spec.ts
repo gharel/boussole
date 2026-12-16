@@ -223,3 +223,26 @@ test('rejouer : virgule acceptée, saisie illisible signalée', async ({ page })
   await page.reload();
   await expect(frais).toHaveValue('2,5');
 });
+
+test('pire et meilleur moment : dates au survol, au clavier ; conseils et offres', async ({ page }) => {
+  await ouvrir(page, '#marches');
+  const pire = page.getByRole('button', { name: /Au pire moment/ }).first();
+  const meilleur = page.getByRole('button', { name: /Au meilleur moment/ }).first();
+  const bulle = page.locator('.info__bulle.ouverte');
+  await expect(bulle).toHaveCount(0);
+  await pire.hover();
+  await expect(bulle).toContainText(/placés\sau\splus\shaut,\sen\s\p{L}+\s\d{4},\set\srevendus\sen\s\p{L}+\s\d{4}/u);
+  await page.mouse.move(0, 0);
+  await expect(bulle).toHaveCount(0);
+  await meilleur.focus();
+  await expect(bulle).toContainText('Personne ne connaît ces dates');
+  await expect(bulle).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Escape');
+  await expect(bulle).toHaveCount(0);
+  await aller(page, '#apprendre');
+  await page.getByRole('link', { name: /^Conseils/ }).click();
+  await expect(page.getByRole('heading', { name: 'Bien diversifier' })).toBeVisible();
+  await page.getByRole('link', { name: /quatre offres gratuites/ }).click();
+  await expect(page.getByRole('heading', { name: 'Robo-advisor', exact: true })).toBeVisible();
+  await expect(page.getByRole('row', { name: /N26/ })).toContainText(/2,98\s€.*1,80\s€/);
+});

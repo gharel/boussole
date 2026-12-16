@@ -30,7 +30,7 @@ export const test = base.extend<{ erreurs: string[] }>({
 });
 export { expect };
 
-export const ECRANS = ['#apprendre', '#marches', '#fiche/us', '#fiche/btc', '#fiche/or', '#fiche/ob', '#fiche/obus', '#fiche/ag', '#fiche/eth', '#fiche/dot', '#fiche/dol', '#fiche/eu', '#fiche/ep', '#fiche/rien', '#comparer', '#comparer/us-ob-or-btc/10/xpf/baisses/reel', '#comparer/obus-eth-dot-dol/5/xpf/valeur', '#rejouer', '#aveugle', '#lexique', '#reglages', '#sources', ...LECONS.map((l) => `#lecon/${l.id}`)];
+export const ECRANS = ['#apprendre', '#marches', '#fiche/us', '#fiche/btc', '#fiche/or', '#fiche/ob', '#fiche/obus', '#fiche/ag', '#fiche/eth', '#fiche/dot', '#fiche/dol', '#fiche/eu', '#fiche/ep', '#fiche/rien', '#comparer', '#comparer/us-ob-or-btc/10/xpf/baisses/reel', '#comparer/obus-eth-dot-dol/5/xpf/valeur', '#rejouer', '#aveugle', '#lexique', '#reglages', '#sources', '#conseils', '#offres', ...LECONS.map((l) => `#lecon/${l.id}`)];
 export const TAILLES = [
   { width: 320, height: 640 },
   { width: 390, height: 844 },

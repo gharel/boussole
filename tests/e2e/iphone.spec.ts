@@ -16,3 +16,11 @@ test('iPhone : écrans sans débordement, lecture au doigt', async ({ page }) =>
   await expect(page.locator('.bulle')).toBeVisible();
   await expect(page.locator('.bulle')).toContainText('XPF');
 });
+
+test('iPhone : la date du meilleur moment au toucher', async ({ page }) => {
+  await ouvrir(page, '#marches');
+  await page.getByRole('button', { name: /Au meilleur moment/ }).first().tap();
+  await expect(page.locator('.info__bulle.ouverte')).toContainText('placés au plus bas');
+  await page.locator('h1').tap();
+  await expect(page.locator('.info__bulle.ouverte')).toHaveCount(0);
+});

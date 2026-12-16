@@ -6,7 +6,7 @@ Les demandes explicites de l’utilisateur priment sur ce document.
 
 ## État
 
-16 décembre 2026 : plan, specs et maquette validés ; 0.4.0 codée (specs 001 à 006, 008 et 009 parties A et B ; 007 retirée), dépôt public `gharel/boussole`, publié sur gharel.github.io/boussole.
+16 décembre 2026 : plan, specs et maquette validés ; 0.5.0 codée (specs 001 à 006, 008, 009 parties A et B, 010 ; 007 retirée), dépôt public `gharel/boussole`, publié sur gharel.github.io/boussole.
 
 ## Le produit
 
@@ -14,7 +14,8 @@ Application web installable, en français, gratuite, sans compte : leçons court
 
 ## Règles
 
-- **Expliquer, jamais conseiller** : aucun achat recommandé, aucun classement de placements, aucune prévision, aucun lien affilié.
+- **Conseils généraux seulement** (spec 010, demande de l’utilisateur) : diversifier et précautions, avec une source officielle quand la règle en vient. Jamais un placement à acheter, une part précise, un classement, une prévision ni un lien affilié.
+- **Offres comparées** : `src/donnees/offres.ts`. Chaque case porte son origine (site officiel, autre site, non trouvé). Revolut refuse la lecture automatique et le site de Deblock ne livre aucun tarif : ne pas les marquer « officiel » sans lecture réelle. À relire tous les trois mois, avec `LU_LE` et `docs/SOURCES.md`.
 - **Le risque à côté du gain** : un rendement s’affiche toujours avec la pire baisse.
 - **Chiffres** : chaque série a une source, une licence et une date. « Reconstitué », « sans dividendes » et « théorique » restent visibles. Aucun chiffre inventé, y compris dans les leçons.
 - **Devises** : dollar, euro et XPF pour chaque placement. Parité fixe : 1 000 XPF = 8,38 €. Un indice n’a pas de prix : montrer ce que valent 100 € placés. Inflation française seulement en euros et en XPF.

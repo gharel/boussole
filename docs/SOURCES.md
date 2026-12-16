@@ -70,3 +70,20 @@ Les deux derniers dividendes américains manquants reprennent la dernière valeu
 | Gains sur la vente de titres par un particulier : non imposés ; la mission propose de les taxer | Même rapport de l’IGF |
 | Dividende français versé à un Calédonien : retenue en France de 15 % au plus | [BOFiP, convention France et Nouvelle-Calédonie](https://bofip.impots.gouv.fr/bofip/1771-PGP.html), § 150 |
 | PEA : domicile fiscal en France, sous réserve des conventions. La convention sépare les résidents de France et de Nouvelle-Calédonie : « sans doute » pas de PEA, **déduction de ces deux textes**, aucun ne l’écrit tel quel | [BOFiP, PEA](https://bofip.impots.gouv.fr/bofip/1415-PGP.html), même convention |
+
+## Conseils (pages lues le 16 décembre 2026)
+
+Les liens sont dans `src/donnees/conseils.ts`. Faits relevés : « au moins une dizaine d’actions de différents secteurs », « une trentaine de titres au moins » pour un fonds (AMF, page de 2016) ; actions « au moins 10 ans » (AMF) ; garantie de 100 000 € par client et par banque pour les dépôts, 70 000 € pour les titres (FGDR) ; cryptos non couvertes par le FGDR (AMF).
+
+Non trouvé, donc non écrit : part de crypto conseillée, rythme de rééquilibrage, fiche publique sur les robo-advisors. Sans source officielle, texte explicatif de Boussole : doublons entre fonds, évolution du partage dans le temps.
+
+## Offres gratuites (pages lues le 16 décembre 2026)
+
+Les liens sont dans `src/donnees/offres.ts`.
+
+| Offre | Lecture | Contradictions relevées |
+|---|---|---|
+| Bitstack | site et aide officiels | Carte : 9,99 € et livraison, ou 14,97 € livrée. Envoi gratuit dès 10 000 ou 50 000 satoshis : le seuil le plus prudent est affiché. Paliers par achat ou par volume sur 30 jours |
+| Deblock | site officiel sans tarif lisible ; deux fiches rémunérées | Change gratuit jusqu’à 500 ou 1 000 € par mois, rendement du compte gratuit : non affichés |
+| N26 | site officiel | Ordre à 0,90 €, mais « aucun frais de transaction » sur la page du PEA |
+| Revolut | site officiel refusé (403) ; quatre sites indépendants | Ordre gratuit mensuel : 1 selon MoneyVox, 0 selon cinq autres. Robo-advisor : minimum de 10 ou 100 €. Cryptos : 1,49 %, ou 1,5 et 2,5 % |

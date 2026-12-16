@@ -13,3 +13,4 @@ Une fonctionnalité = un fichier, validé avant le code.
 | [007](007-import-de-cours.md) | Importer un fichier de cours | 3 | retirée |
 | [008](008-clarte-et-pratique.md) | Chiffres clairs, lecture rapide, leçons à pratiquer | 4 | codée |
 | [009](009-nouvelles-valeurs-et-cours-du-jour.md) | Nouvelles valeurs et cours du jour | 5 | A et B codées, C à vérifier |
+| [010](010-conseils-offres-et-meilleur-moment.md) | Conseils, offres gratuites et meilleur moment | 6 | codée |

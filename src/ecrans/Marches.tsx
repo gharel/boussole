@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { Affichage, Choix, Choisir, Lire, Mesures, Pied, Reglages, Retour, SiJeGarde } from '../app/composants';
 import { actualiserDirect, cotes, suivi } from '../app/direct';
 import { cours, derniers, etat, jours } from '../app/etat';
+import { Infobulle } from '../app/Infobulle';
 import { MOTS, Phrase } from '../app/Mots';
 import { bougiesJour, bougiesMois, type PasBougie } from '../domaine/bougies.ts';
 import { dernierJour, rebaser, type Cours, type Trois } from '../domaine/cours.ts';
@@ -13,6 +14,7 @@ import { couleur, FAMILLES, PLACEMENT } from '../donnees/placements.ts';
 import { REPERES } from '../donnees/reperes.ts';
 import { Chandeliers } from '../graphiques/Chandeliers';
 import { Courbe } from '../graphiques/Courbe';
+import { LienConseils } from './Conseils';
 
 /** Une monnaie ne se lit pas dans elle-même : le dollar passe en euros, l’euro en dollars (le XPF le suit). */
 const devisePour = (k: ClePlacement, d: Devise): Devise => (k === 'eu' ? 'usd' : k === 'dol' && d === 'usd' ? 'eur' : d);
@@ -129,7 +131,7 @@ export function Marches() {
       <Aujourdhui c={c} />
       <div class="tete">
         <h2>Sur plusieurs années</h2>
-        <p class="att">Le gain sur la période, et ce qui restait de {somme(DEVISE[choisie].base, choisie)} au pire moment. Dernier mois : {c.date(fin)}.</p>
+        <p class="att">Le gain sur la période, puis ce que devenaient {somme(DEVISE[choisie].base, choisie)} au pire et au meilleur moment. Touchez un moment pour voir ses dates. Dernier mois : {c.date(fin)}.</p>
       </div>
       <div>
         <Reglages reglages={['periode']} />
@@ -148,7 +150,10 @@ export function Marches() {
                   const devise = devisePour(k, choisie);
                   const base = somme(DEVISE[devise].base, devise);
                   const duree = c.periodePour(k, periode);
-                  const m = c.mesurer(c.fenetre(k, duree, devise, reel));
+                  const w = c.fenetre(k, duree, devise, reel);
+                  const m = c.mesurer(w);
+                  const moment = (x: number) => `${somme(DEVISE[devise].base * (1 + x), devise)} (${pourcent(x, 0)})`;
+                  const dates = (de: number, a: number) => `${c.date(w.x0 + de)}, et revendus en ${c.date(w.x0 + a)}`;
                   const trois = finale(c, k, devise, m.total);
                   return (
                     <li key={k}>
@@ -168,15 +173,18 @@ export function Marches() {
                           <i style={{ width: `${100 * (1 + m.pireBaisse)}%`, background: couleur(k) }} />
                         </span>
                         <span class="prix num">
-                          <span class="att">
-                            Au pire moment : {somme(DEVISE[devise].base * (1 + m.pireBaisse), devise)} ({pourcent(m.pireBaisse, 0)})
-                          </span>
                           <span>
                             {base} {reel && devise !== 'usd' ? 'valent, sans la hausse des prix,' : 'valent'} {somme(trois[devise], devise)}
                             {(!reel || devise === 'usd') && <span class="att">, {autres(trois, devise)}</span>}
                           </span>
                         </span>
                       </a>
+                      <div class="moments num">
+                        <Infobulle texte={m.pireBaisse ? `${base} placés au plus haut, en ${dates(m.de, m.a)}, au plus bas.` : 'Aucune baisse sur cette période.'}>Au pire moment : {moment(m.pireBaisse)}</Infobulle>
+                        <Infobulle texte={m.meilleureHausse ? `${base} placés au plus bas, en ${dates(m.hausseDe, m.hausseA)}, au plus haut. Personne ne connaît ces dates d’avance.` : 'Aucune hausse sur cette période.'}>
+                          Au meilleur moment : {moment(m.meilleureHausse)}
+                        </Infobulle>
+                      </div>
                     </li>
                   );
                 })}
@@ -185,6 +193,7 @@ export function Marches() {
           );
         })}
       </div>
+      <LienConseils />
       <Pied />
     </>
   );

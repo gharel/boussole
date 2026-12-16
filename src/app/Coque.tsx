@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import { Apprendre, Lexique } from '../ecrans/Apprendre';
 import { Aveugle } from '../ecrans/Aveugle';
 import { Comparer } from '../ecrans/Comparer';
+import { Conseils, Offres } from '../ecrans/Conseils';
 import { EcranLecon } from '../ecrans/Lecon';
 import { Fiche, Marches } from '../ecrans/Marches';
 import { Rejouer } from '../ecrans/Rejouer';
@@ -34,6 +35,10 @@ function Ecran({ r }: { r: Route }) {
       return <Reglages />;
     case 'sources':
       return <Sources />;
+    case 'conseils':
+      return <Conseils />;
+    case 'offres':
+      return <Offres />;
   }
 }
 

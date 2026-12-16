@@ -99,7 +99,7 @@ dl.lex dd{margin:2px 0 0;max-width:68ch}
 .cols{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:640px){
   h1{font-size:30px}
-  .mes{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .mes{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(min-width:900px){
   body{padding-left:240px}
@@ -229,4 +229,32 @@ dialog.dialogue::backdrop{background:rgb(0 0 0 / .45)}
   .jour .liste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .jour .liste li:nth-child(2){border-top:0}
   .jour .liste li:nth-child(even){border-left:1px solid var(--border)}
+}
+
+/* Pire et meilleur moment : la date dans une infobulle */
+.liste a.ligne{padding-bottom:4px}
+.moments{display:flex;flex-wrap:wrap;gap:0 16px;padding:0 16px 8px;font-size:14px}
+.info__bouton{min-height:36px;padding:0;border:0;background:none;font:inherit;color:var(--muted-foreground);text-align:left;cursor:help;text-decoration:underline dotted 1px;text-underline-offset:4px}
+.info__bouton:hover{color:var(--foreground)}
+.info__bulle{position:fixed;z-index:20;max-width:min(300px,calc(100vw - 16px));padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--popover);color:var(--popover-foreground);box-shadow:var(--shadow-md);font-size:14px;line-height:1.45;visibility:hidden;pointer-events:none;left:8px;top:0}
+.info__bulle.ouverte{visibility:visible}
+
+/* Conseils et offres */
+.conseils{margin:0;padding:0;list-style:none;display:grid;gap:20px 40px}
+.conseils li{display:grid;gap:4px;align-content:start;max-width:60ch}
+.conseils p{margin:0}
+.liens{display:flex;flex-wrap:wrap;gap:4px 16px}
+.liens a{padding:3px 0}
+@media(min-width:900px){.conseils{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.offres{margin:0;border:1px solid var(--border);border-radius:14px}
+.offres>div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:14px 16px}
+.offres>div+div{border-top:1px solid var(--border)}
+.offres dt{font-weight:500}
+.offres dt .att{display:block;font-size:14px;font-weight:400}
+.offres dd{margin:0;display:grid;gap:2px;align-content:start}
+.offres b{font-weight:600}
+@media(min-width:900px){
+  .offres{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .offres>div{grid-template-columns:minmax(0,1fr);gap:4px;align-content:start}
+  .offres>div+div{border-top:0;border-left:1px solid var(--border)}
 }

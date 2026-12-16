@@ -5,6 +5,7 @@ import { Icone } from '../app/icones';
 import { normaliser } from '../domaine/format.ts';
 import { LECONS, NIVEAUX } from '../donnees/lecons';
 import { LEXIQUE } from '../donnees/lexique.ts';
+import { LienConseils, LienOffres } from './Conseils';
 
 function Accueil() {
   const fini = () => changer({ accueilVu: true });
@@ -76,6 +77,8 @@ export function Apprendre() {
           <p>Vous avez fini ce niveau.</p>
         )}
       </section>
+      <LienConseils />
+      <LienOffres />
       <a class="carte-lien" href="#aveugle">
         <span>
           <b>Jouer à l’aveugle</b>

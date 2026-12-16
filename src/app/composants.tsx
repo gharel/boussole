@@ -177,6 +177,20 @@ export function Mesures({ m, c, x0 }: { m: TMesures; c: Cours; x0: number }) {
           <small>{m.pireAnnee ? m.pireAnnee.annee : 'période trop courte'}</small>
         </dd>
       </div>
+      <div>
+        <dt>Plus forte hausse</dt>
+        <dd>
+          {pourcent(m.meilleureHausse)}
+          <small>{m.meilleureHausse ? `${c.date(x0 + m.hausseDe)} à ${c.date(x0 + m.hausseA)}` : 'aucune'}</small>
+        </dd>
+      </div>
+      <div>
+        <dt>Meilleure année</dt>
+        <dd>
+          {m.meilleureAnnee ? pourcent(m.meilleureAnnee.valeur) : '–'}
+          <small>{m.meilleureAnnee ? m.meilleureAnnee.annee : 'période trop courte'}</small>
+        </dd>
+      </div>
     </dl>
   );
 }

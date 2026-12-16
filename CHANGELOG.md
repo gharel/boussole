@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.5.0 (16 décembre 2026)
+
+- Marchés : « Au meilleur moment » à côté de « Au pire moment ». Une infobulle donne les deux dates (spec 010).
+- Fiches : plus forte hausse et meilleure année.
+- Conseils : bien diversifier, ce que font les autres placements quand les actions baissent, et 11 points à ne pas manquer.
+- Comparatif des offres gratuites de Bitstack, Deblock, N26 et Revolut : frais d’entrée, de sortie, de gestion, robo-advisor, accès depuis la Nouvelle-Calédonie. Chaque chiffre dit d’où il vient.
+
 ## 0.4.0 (16 décembre 2026)
 
 - Marchés s’ouvre sur « Aujourd’hui » : bitcoin, ether, polkadot, or, argent, dollar et euro, rafraîchis à l’ouverture puis toutes les 5 minutes. Réglage pour couper le direct (spec 009).
