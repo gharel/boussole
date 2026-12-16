@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.9.0 (17 décembre 2026)
+
+- Leçons : une page à la fois, avec « Précédent », « Suivant » et une barre de progression. « Tout voir sur une page » reste possible (spec 014).
+- Conseils : un quiz de quatre questions trouve votre profil. La réponse la plus prudente décide.
+- Le profil choisi est gardé sur l’appareil.
+
 ## 0.8.0 (17 décembre 2026)
 
 - Conseils dans la barre, en trois étapes : argent de secours, répartition recommandée par profil, points à cocher (spec 013).

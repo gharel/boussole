@@ -1,12 +1,14 @@
 // Les deux premières étapes de Conseils (spec 013) : argent de secours, puis répartition recommandée.
-import { useState } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 import { changer, etat } from '../app/etat';
 import { Icone, Pastille } from '../app/icones';
 import { Variation } from '../app/Sens';
 import type { Cours } from '../domaine/cours.ts';
 import { DEVISE, lireNombre, somme } from '../domaine/format.ts';
+import type { IdProfil } from '../domaine/quiz-profil.ts';
 import { passe } from '../domaine/repartition.ts';
 import { CLES_LIGNES, LIGNES, partsDe, PROFILS, SOURCES_PROFILS, type Profil } from '../donnees/profils.ts';
+import { QuizProfil } from './QuizProfil';
 
 export function Secours() {
   const { devise } = etat.value;
@@ -73,21 +75,24 @@ function Lignes({ x }: { x: Profil }) {
 }
 
 export function Recommandee({ c }: { c: Cours }) {
-  const [id, setId] = useState<Profil['id']>('equilibre');
+  const { devise, profil: id } = etat.value;
+  const base = DEVISE[devise].base;
+  const passes = useMemo(() => new Map(PROFILS.map((y) => [y.id, passe(c, partsDe(y), devise, base)])), [c, devise, base]);
   const x = PROFILS.find((y) => y.id === id) ?? PROFILS[0];
   if (!x) return null;
-  const { devise } = etat.value;
-  const r = passe(c, partsDe(x), devise, DEVISE[devise].base);
+  const r = passes.get(x.id);
+  const reste = (k: IdProfil) => somme(base * (1 + (passes.get(k)?.mesures.pireBaisse ?? 0)), devise);
   const exemple = CLES_LIGNES.filter((k) => x.parts[k].exemple > 0);
   return (
     <section class="pile etape">
       <h2>
         <span class="rond">2</span>Répartissez le reste
       </h2>
-      <p>Quel profil vous ressemble ?</p>
+      <p>Choisissez le profil qui vous ressemble, ou laissez quatre questions vous guider.</p>
+      <QuizProfil base={somme(base, devise)} reste={{ prudent: reste('prudent'), equilibre: reste('equilibre'), dynamique: reste('dynamique') }} onProfil={(profil) => changer({ profil })} />
       <div class="profils" role="group" aria-label="Profil">
         {PROFILS.map((y) => (
-          <button key={y.id} type="button" class="profil" aria-pressed={y.id === id} onClick={() => setId(y.id)}>
+          <button key={y.id} type="button" class="profil" aria-pressed={y.id === id} onClick={() => changer({ profil: y.id })}>
             <Pastille nom={y.icone} />
             <b>{y.nom}</b>
           </button>

@@ -3,7 +3,7 @@ import { aller, debordements, ECRANS, expect, ouvrir, test } from './outils';
 
 test('iPhone : écrans sans débordement, lecture au doigt', async ({ page }) => {
   test.setTimeout(120_000);
-  await ouvrir(page, '', { devise: 'xpf', graphique: 'chandeliers' });
+  await ouvrir(page, '', { devise: 'xpf', graphique: 'chandeliers', entiere: true });
   for (const width of [375, 320]) {
     await page.setViewportSize({ width, height: 700 });
     for (const e of ECRANS) {

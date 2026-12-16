@@ -1,6 +1,7 @@
 // Répartition recommandée par profil (spec 013). Des repères publiés, croisés entre eux : aucune norme officielle.
 // Pages lues le 17 décembre 2026 ; relevé dans docs/SOURCES.md.
 import type { NomIcone } from '../app/icones';
+import type { IdProfil } from '../domaine/quiz-profil.ts';
 import type { Parts } from '../domaine/scenario.ts';
 
 export interface Ligne {
@@ -21,7 +22,7 @@ export type CleLigne = keyof typeof LIGNES;
 export const CLES_LIGNES = Object.keys(LIGNES) as CleLigne[];
 
 export interface Profil {
-  id: 'prudent' | 'equilibre' | 'dynamique';
+  id: IdProfil;
   nom: string;
   icone: NomIcone;
   pour: string;

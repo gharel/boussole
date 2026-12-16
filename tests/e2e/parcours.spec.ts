@@ -1,10 +1,17 @@
-import { aller, expect, ouvrir, test } from './outils';
+import type { Page } from '@playwright/test';
+import { aller, debordements, expect, ouvrir, test, violationsAxe } from './outils';
+
+/** Tourne les pages d’une leçon jusqu’à un titre. */
+async function tourner(page: Page, titre: string) {
+  for (let i = 0; i < 9 && !(await page.getByRole('heading', { name: titre }).isVisible()); i++) await page.getByRole('button', { name: /^(Suivant|Passer)$/ }).click();
+}
 
 test('première ouverture, leçon faite, progression gardée', async ({ page }) => {
   await ouvrir(page);
   await expect(page.getByText('Elle ne vous conseille aucun achat')).toBeVisible();
   await page.getByRole('link', { name: 'Commencer la première leçon' }).click();
   await expect(page.locator('h1')).toBeFocused();
+  await tourner(page, 'Question 1 sur 3');
   await page.getByLabel('plus de choses').check();
   await expect(page.getByText('Non, pas tout à fait.')).toBeVisible();
   await page.getByLabel('moins de choses').check();
@@ -23,7 +30,7 @@ test('première ouverture, leçon faite, progression gardée', async ({ page }) 
 });
 
 test('leçon des chandeliers : cinq étapes, puis lecture au clavier', async ({ page }) => {
-  await ouvrir(page, '#lecon/bougies');
+  await ouvrir(page, '#lecon/bougies', { entiere: true });
   await expect(page.getByRole('img', { name: 'Une bougie : début 100 €, fin 120 €' })).toBeVisible();
   await page.getByRole('button', { name: 'Étape 4' }).click();
   await expect(page.getByRole('img', { name: /plus bas 90/ })).toBeVisible();
@@ -203,6 +210,12 @@ test('leçon : devinette, mot expliqué, mois à trouver, essai', async ({ page 
   await ouvrir(page, '#lecon/risque');
   await page.getByRole('button', { name: /^20\s€/ }).or(page.locator('.rep .puce').first()).first().click();
   await expect(page.getByText(/Bien vu|Surprise/)).toBeVisible();
+  await page.getByRole('button', { name: 'Suivant' }).click();
+  await expect(page.getByRole('group', { name: /^Page 2 sur/ })).toBeFocused();
+  await expect(page.getByRole('slider', { name: /Les baisses des actions/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Précédent' }).click();
+  await expect(page.getByText(/Bien vu|Surprise/)).toBeVisible();
+  await page.getByRole('button', { name: 'Tout voir sur une page' }).click();
   await page.locator('.mot').first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -288,7 +301,7 @@ test('conseils : argent de secours, répartition recommandée, points cochés', 
   await ouvrir(page, '#conseils');
   await page.getByLabel(/Vos dépenses par mois/).fill('1500');
   await expect(page.getByText(/4\s500\s€\sà\s9\s000\s€/)).toBeVisible();
-  const profil = page.getByRole('group', { name: 'Profil' });
+  const profil = page.getByRole('group', { name: 'Profil', exact: true });
   await expect(profil.getByRole('button', { name: 'Équilibré' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.reco li')).toHaveCount(6);
   await expect(page.locator('.reco li').first()).toContainText(/30\sà\s60\s%/);
@@ -302,4 +315,41 @@ test('conseils : argent de secours, répartition recommandée, points cochés', 
   await page.getByRole('link', { name: 'Essayer ce partage' }).click();
   await expect(page.getByLabel('Actions États-Unis')).toHaveValue('70');
   await expect(page.getByRole('row', { name: /Votre partage/ })).toBeVisible();
+});
+
+test('quiz de profil : la réponse la plus prudente décide', async ({ page }) => {
+  await ouvrir(page, '#conseils');
+  const quiz = page.getByRole('group', { name: 'Quiz de profil' });
+  const repondre = async (...r: (string | RegExp)[]) => {
+    for (const name of r) await quiz.getByRole('button', { name }).click();
+  };
+  await repondre(/Trouver mon profil/, 'Dans plus de 10 ans');
+  await expect(quiz).toBeFocused();
+  await quiz.locator('.reponses button').last().click();
+  await repondre('Je vends tout', 'Ma vie de tous les jours ne change pas');
+  await expect(quiz.getByText(/Votre profil\s: prudent/)).toBeVisible();
+  await expect(quiz.getByText(/votre réaction/)).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Profil', exact: true }).getByRole('button', { name: 'Prudent' })).toHaveAttribute('aria-pressed', 'true');
+  expect(await violationsAxe(page)).toEqual([]);
+  await page.reload();
+  await expect(page.locator('.reco li').first()).toContainText(/0\sà\s20\s%/);
+  await repondre(/Trouver mon profil/, 'Dans moins de 3 ans');
+  expect(await violationsAxe(page)).toEqual([]);
+  await quiz.locator('.reponses button').last().click();
+  await repondre('J’attends', 'Ma vie de tous les jours ne change pas');
+  await expect(quiz.getByText('Gardez cet argent sur un livret')).toBeVisible();
+});
+
+test('leçon en pages : chaque page accessible et sans débordement', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await ouvrir(page, '#lecon/taux');
+  for (let i = 0; i < 9; i++) {
+    expect(await violationsAxe(page), `page ${i + 1}`).toEqual([]);
+    expect(await debordements(page), `page ${i + 1}`).toEqual([]);
+    const suivant = page.getByRole('button', { name: /^(Suivant|Passer)$/ });
+    if (!(await suivant.count())) break;
+    await suivant.click();
+  }
+  await expect(page.getByRole('heading', { name: 'À vous d’essayer' })).toBeVisible();
 });

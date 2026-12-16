@@ -1,4 +1,5 @@
 // Réglages et progression : un seul objet, gardé sur l’appareil et exportable (spec 006).
+import { ID_PROFILS, type IdProfil } from './quiz-profil.ts';
 import { SCENARIO_INITIAL, type Parts, type Scenario } from './scenario.ts';
 import { DEVISES, PERIODES, PLACEMENTS, type ClePlacement, type Devise, type Periode } from './types.ts';
 
@@ -28,6 +29,10 @@ export interface Etat {
   repartition: Parts;
   /** Points cochés dans Conseils (spec 013). */
   verifies: string[];
+  /** Profil choisi ou trouvé par le quiz (spec 014) ; jamais les réponses. */
+  profil: IdProfil;
+  /** Leçons sur une seule page au lieu d’une page à la fois. */
+  entiere: boolean;
 }
 
 export const ETAT_INITIAL: Etat = {
@@ -46,6 +51,8 @@ export const ETAT_INITIAL: Etat = {
   favoris: [],
   repartition: SCENARIO_INITIAL.parts,
   verifies: [],
+  profil: 'equilibre',
+  entiere: false,
 };
 
 const parmi = <T>(liste: readonly T[], v: unknown, defaut: T): T => (liste.includes(v as T) ? (v as T) : defaut);
@@ -102,6 +109,8 @@ export function lireEtat(brut: unknown): Etat {
     favoris: Array.isArray(b['favoris']) ? PLACEMENTS.filter((k) => (b['favoris'] as unknown[]).includes(k)) : [],
     repartition: typeof b['repartition'] === 'object' && b['repartition'] !== null ? lireParts(b['repartition']) : d.repartition,
     verifies: lireNoms(b['verifies']),
+    profil: parmi(ID_PROFILS, b['profil'], d.profil),
+    entiere: b['entiere'] === true,
   };
 }
 

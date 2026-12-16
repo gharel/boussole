@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { Lire, Pied, Retour } from '../app/composants';
 import { changer, cours, etat } from '../app/etat';
@@ -242,6 +243,8 @@ export function EcranLecon({ id }: { id: string }) {
   const c = cours.value;
   const l = LECON.get(id);
   const [rep, setRep] = useState<number | null>(null);
+  const [numero, setNumero] = useState(0);
+  const haut = useRef<HTMLDivElement>(null);
   if (!c) return null;
   if (!l)
     return (
@@ -260,7 +263,6 @@ export function EcranLecon({ id }: { id: string }) {
   const phrases = (debut: number, n: number) => mots.slice(debut, debut + n).map((m, i) => <Phrase key={i} morceaux={m} />);
   // Le mode d’emploi s’ouvre dans la première leçon qui montre ce genre de graphique.
   const premiere = LECONS.find((x) => x.graphique?.lecture === g?.lecture && x.id !== 'inflation') === l || id === 'inflation';
-  const montre = a?.montrer === true && rep !== null;
   const defi = a?.defi && <ADefier c={c} d={a.defi} {...(a.defi.remplace && g ? { titre: g.titre, lecture: g.lecture, ouvert: premiere } : {})} />;
   const graphique = a?.defi?.remplace ? defi : g && (
     <section class="pile">
@@ -285,76 +287,144 @@ export function EcranLecon({ id }: { id: string }) {
       <Lire quoi={g.lecture} ouvert={premiere} />
     </section>
   );
+  const pages: { cle: string; contenu: ComponentChildren }[] = [];
+  const page = (cle: string, contenu: ComponentChildren) => contenu && pages.push({ cle, contenu });
+  page('deviner', a && <Deviner d={a.deviner(c)} rep={rep} onRep={setRep} />);
+  if (a?.montrer) page('graphique', graphique);
+  page(
+    'savoir',
+    <section class="phrases">
+      {phrases(0, savoir.length).map((x, i) => (
+        <p key={i}>{x}</p>
+      ))}
+    </section>,
+  );
+  page(
+    'exemple',
+    <section class="phrases rep">
+      <h2>{l.titreExemple ?? 'Un exemple'}</h2>
+      {phrases(savoir.length, exemple.length).map((x, i) => (
+        <p key={i}>{x}</p>
+      ))}
+      {l.lien && (
+        <a class="ui-btn ui-btn--outline auto" href={l.lien.url} rel="noopener">
+          {l.lien.nom}
+        </a>
+      )}
+    </section>,
+  );
+  page('reglage', l.reglage && <ChangerLeTaux />);
+  if (!a?.montrer) page('graphique', graphique);
+  if (!a?.defi?.remplace) page('defi', defi);
+  page(
+    'retenir',
+    <section class="phrases">
+      <h2 class="avec-icone">
+        <Icone nom="idee" />À retenir
+      </h2>
+      <ul>
+        {phrases(savoir.length + exemple.length, retenir.length).map((x, i) => (
+          <li key={i}>{x}</li>
+        ))}
+      </ul>
+    </section>,
+  );
+  page('questions', <Questions lecon={l} />);
+  page(
+    'essai',
+    <>
+      <section class="phrases">
+        <h2>À vous d’essayer</h2>
+        {a && <p>{a.essai.texte}</p>}
+        <div class="rang">
+          {a && (
+            <a class="ui-btn ui-btn--outline" href={a.essai.href}>
+              Essayer
+            </a>
+          )}
+          <a class="ui-btn" href={suivante ? `#lecon/${suivante.id}` : '#apprendre'}>
+            {suivante ? 'Leçon suivante' : 'Revoir les leçons'}
+          </a>
+        </div>
+      </section>
+      {l.sources && (
+        <section class="phrases">
+          <h2>Sources</h2>
+          <ul class="sources-lecon">
+            {l.sources.map((x) => (
+              <li key={x.url}>
+                <a href={x.url} rel="noopener">
+                  {x.nom}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>,
+  );
+  const { entiere, faites } = etat.value;
+  const n = pages.length;
+  const aller = (k: number) => {
+    setNumero(k);
+    requestAnimationFrame(() => {
+      haut.current?.focus({ preventScroll: true });
+      scrollTo(0, 0);
+    });
+  };
+  const attendReponses = pages[numero]?.cle === 'questions' && !faites.includes(id);
   return (
     <>
       <Retour href="#apprendre">Apprendre</Retour>
-      <article class="falc" key={id}>
+      <article class="falc">
         <div class="tete">
           <h1 tabIndex={-1}>{l.titre}</h1>
           <p class="att">
             {niveau?.nom}, leçon {memes.indexOf(l) + 1} sur {memes.length}
           </p>
-        </div>
-        {a && <Deviner d={a.deviner(c)} rep={rep} onRep={setRep} />}
-        {montre && graphique}
-        <section class="phrases">
-          {phrases(0, savoir.length).map((x, i) => (
-            <p key={i}>{x}</p>
-          ))}
-        </section>
-        <section class="phrases rep">
-          <h2>{l.titreExemple ?? 'Un exemple'}</h2>
-          {phrases(savoir.length, exemple.length).map((x, i) => (
-            <p key={i}>{x}</p>
-          ))}
-          {l.lien && (
-            <a class="ui-btn ui-btn--outline auto" href={l.lien.url} rel="noopener">
-              {l.lien.nom}
-            </a>
+          {!entiere && (
+            <div class="avance-lecon" ref={haut} tabIndex={-1} role="group" aria-label={`Page ${numero + 1} sur ${n}`}>
+              <span class="segments" aria-hidden="true">
+                {pages.map((x, i) => (
+                  <i key={x.cle} class={i <= numero ? 'ok' : ''} />
+                ))}
+              </span>
+              <span class="att pt" aria-hidden="true">
+                Page {numero + 1} sur {n}
+              </span>
+            </div>
           )}
-        </section>
-        {l.reglage && <ChangerLeTaux />}
-        {!montre && graphique}
-        {!a?.defi?.remplace && defi}
-        <section class="phrases">
-          <h2 class="avec-icone">
-            <Icone nom="idee" />À retenir
-          </h2>
-          <ul>
-            {phrases(savoir.length + exemple.length, retenir.length).map((x, i) => (
-              <li key={i}>{x}</li>
-            ))}
-          </ul>
-        </section>
-        <Questions lecon={l} />
-        {l.sources && (
-          <section class="phrases">
-            <h2>Sources</h2>
-            <ul class="sources-lecon">
-              {l.sources.map((x) => (
-                <li key={x.url}>
-                  <a href={x.url} rel="noopener">
-                    {x.nom}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        <section class="phrases">
-          <h2>À vous d’essayer</h2>
-          {a && <p>{a.essai.texte}</p>}
-          <div class="rang">
-            {a && (
-              <a class="ui-btn ui-btn--outline" href={a.essai.href}>
-                Essayer
-              </a>
+        </div>
+        {pages.map((x, i) => {
+          const visible = entiere || i === numero;
+          // Les questions restent montées pour garder les réponses ; un graphique caché n’aurait pas de largeur.
+          return visible || x.cle === 'questions' ? (
+            <div key={x.cle} class="page-lecon" hidden={!visible}>
+              {x.contenu}
+            </div>
+          ) : null;
+        })}
+        {!entiere && (
+          <div class="rang entre tourner">
+            {numero > 0 ? (
+              <button key="avant" type="button" class="ui-btn ui-btn--outline" onClick={() => aller(numero - 1)}>
+                <Icone nom="gauche" />
+                Précédent
+              </button>
+            ) : (
+              <span key="vide" />
             )}
-            <a class="ui-btn" href={suivante ? `#lecon/${suivante.id}` : '#apprendre'}>
-              {suivante ? 'Leçon suivante' : 'Revoir les leçons'}
-            </a>
+            {numero < n - 1 && (
+              <button key={attendReponses ? 'passer' : 'apres'} type="button" class={`ui-btn${attendReponses ? ' ui-btn--outline' : ''}`} onClick={() => aller(numero + 1)}>
+                {attendReponses ? 'Passer' : 'Suivant'}
+                <Icone nom="droite" />
+              </button>
+            )}
           </div>
-        </section>
+        )}
+        <button type="button" class="ui-btn ui-btn--ghost ui-btn--sm auto" onClick={() => changer({ entiere: !entiere })}>
+          {entiere ? 'Lire une page à la fois' : 'Tout voir sur une page'}
+        </button>
       </article>
       <Pied />
     </>

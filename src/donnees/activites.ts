@@ -24,7 +24,7 @@ export interface Defi {
 }
 export interface Activite {
   deviner: (c: Cours) => Devinette;
-  /** Le graphique de la leçon répond à la devinette : il s’affiche juste après. */
+  /** Le graphique de la leçon répond à la devinette : sa page suit juste après. */
   montrer?: true;
   defi?: Defi;
   essai: { texte: string; href: string };
