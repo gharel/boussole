@@ -1,10 +1,10 @@
 // Composants communs aux écrans.
 import type { ComponentChildren } from 'preact';
 import type { Cours } from '../domaine/cours.ts';
-import { DEVISE, duree, pourcent } from '../domaine/format.ts';
-import type { Mesures as TMesures } from '../domaine/mesures.ts';
+import { DEVISE, duree, pourcent, somme } from '../domaine/format.ts';
+import { departs, type Mesures as TMesures } from '../domaine/mesures.ts';
 import type { Etat } from '../domaine/sauvegarde.ts';
-import { DEVISES, PERIODES } from '../domaine/types.ts';
+import { DEVISES, PERIODES, type ClePlacement, type Periode } from '../domaine/types.ts';
 import { LIRE, type Lecture } from '../donnees/lire.ts';
 import { changer, etat, route } from './etat';
 import { Icone } from './icones';
@@ -63,7 +63,76 @@ export function Reglages({ reglages, valeurs = etat.value, onChange = changer, n
   return nu ? <>{contenu}</> : <div class="rang">{contenu}</div>;
 }
 
-/** « Comment lire ce graphique », ouvert dans les leçons. */
+/** Réglages moins courants, repliés sous le graphique. Le résumé dit ce qui est choisi. */
+export function Affichage({ reglages, valeurs = etat.value, onChange = changer }: { reglages: Reglage[]; valeurs?: Valeurs; onChange?: (p: Partial<Valeurs>) => void }) {
+  const choisi = [
+    ...(reglages.includes('devise') ? [DEVISE[valeurs.devise].nom === 'XPF' ? 'XPF' : DEVISE[valeurs.devise].nom.toLowerCase()] : []),
+    ...(reglages.includes('reel') && valeurs.devise !== 'usd' ? [valeurs.reel ? 'après inflation' : 'avant inflation'] : []),
+    ...(reglages.includes('log') ? [valeurs.log ? 'échelle logarithmique' : 'échelle normale'] : []),
+  ];
+  return (
+    <details class="plus">
+      <summary>
+        Affichage <span class="att">: {choisi.join(', ')}</span>
+      </summary>
+      <Reglages reglages={reglages} valeurs={valeurs} onChange={onChange} />
+    </details>
+  );
+}
+
+/** Le bitcoin commence à quelques centimes en 2010 : « 20 ans » en montre 10, sauf demande (spec 008). */
+export const periodePour = (k: ClePlacement, p: Periode): Periode => (k === 'btc' && p === 20 ? 10 : p);
+
+const DUREES = [1, 5, 10] as const;
+
+/** « Et si je le garde… » : part des départs perdants, sur toute la période suivie. */
+export function SiJeGarde({ c, k }: { c: Cours; k: ClePlacement }) {
+  const { devise, reel } = etat.value;
+  const f = c.fenetre(k, 20, devise, reel);
+  const base = DEVISE[devise].base;
+  const lignes = DUREES.flatMap((n) => {
+    const d = departs(f.valeurs, n * 12);
+    return d ? [{ n, d }] : [];
+  });
+  if (!lignes.length) return null;
+  return (
+    <section class="pile">
+      <h2>Et si je le garde 1, 5 ou 10 ans ?</h2>
+      <p>
+        Boussole essaie tous les mois de départ depuis {c.date(f.x0)}. Combien finissent avec une perte{reel && devise !== 'usd' ? ', après inflation' : ''} ?
+      </p>
+      <div class="tab" tabIndex={0} role="region" aria-label="Résultats selon la durée">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Gardé</th>
+              <th scope="col">Départs perdants</th>
+              <th scope="col">{somme(base, devise)}, au pire</th>
+              <th scope="col">Au milieu</th>
+            </tr>
+          </thead>
+          <tbody>
+            {lignes.map(({ n, d }) => (
+              <tr key={n}>
+                <th scope="row" class="duree">
+                  {n} {n > 1 ? 'ans' : 'an'}
+                </th>
+                <td>
+                  {d.perdants} sur {d.nombre}
+                </td>
+                <td>{somme(base * (1 + d.pire), devise)}</td>
+                <td>{somme(base * (1 + d.median), devise)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="att pt">« Au milieu » : la moitié des départs finit au-dessus. C’est une seule période de l’histoire, pas une promesse.</p>
+    </section>
+  );
+}
+
+/** « Comment lire ce graphique ». Ouvert dans la première leçon qui l’utilise. */
 export function Lire({ quoi, ouvert = false }: { quoi: Lecture; ouvert?: boolean }) {
   return (
     <details class="lire" open={ouvert}>

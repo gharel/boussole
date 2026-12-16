@@ -4,11 +4,10 @@ Comprendre les placements (actions, obligations, or, bitcoin, épargne) avec 20 
 
 **https://gharel.github.io/boussole/**
 
-- **Apprendre** : 18 leçons courtes, en trois niveaux, écrites pour être faciles à lire et à comprendre.
+- **Apprendre** : 24 leçons courtes, en quatre niveaux, écrites pour être faciles à lire et à comprendre.
 - **Marchés** : courbes et chandeliers, prix en dollar, en euro et en franc Pacifique.
 - **Comparer** : de 2 à 4 placements au même départ, avec leurs baisses.
 - **Rejouer** : une somme et des versements placés dans le passé, ou une période à l’aveugle.
-- **Votre fichier** : un placement de votre choix, importé d’un CSV et gardé sur l’appareil.
 - **Lexique** : 60 mots, en deux phrases au plus.
 
 Boussole explique les placements et n’en conseille aucun. Les performances passées ne préjugent pas des performances futures.

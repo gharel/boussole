@@ -1,5 +1,5 @@
 /* Marque, puis couleurs de données : une par placement, toujours avec son nom */
-:root{--me:var(--muted-foreground);--marque:oklch(0.5 0.102 92);--marque-sombre:oklch(0.8 0.14 92);--us:#257de0;--btc:#f47230;--fr:#00b894;--or:#f2a600;--ob:#ee7fac;--ep:#008a17}
+:root{--marque:oklch(0.5 0.102 92);--marque-sombre:oklch(0.8 0.14 92);--us:#065bb5;--btc:#e8651d;--fr:#00806a;--or:#7e5403;--ob:#900b69;--ep:#4f9f77}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--us:#338ced;--btc:#e76624;--fr:#00a888;--or:#d28e05;--ob:#e24d8b;--ep:#0aac23}}
 :root[data-theme=dark]{--us:#338ced;--btc:#e76624;--fr:#00a888;--or:#d28e05;--ob:#e24d8b;--ep:#0aac23}
 *{box-sizing:border-box}
@@ -40,9 +40,8 @@ footer{font-size:13px;color:var(--muted-foreground);border-top:1px solid var(--b
 .ligne .v{display:grid}
 .liste .corps{flex:1;min-width:0;display:grid}
 .liste .corps b{font-weight:500}
-.liste a.ligne{display:grid;grid-template-columns:minmax(0,1fr) 72px 92px}
+.liste a.ligne{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}
 .ligne .v{text-align:right}
-.mini{width:72px;height:32px;overflow:visible}
 .no{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--secondary);font-size:13px;font-weight:600;flex:none}
 .no.ok{background:var(--success-soft);color:var(--success)}
 .rep{display:grid;gap:14px;padding:20px;border-radius:14px;background:var(--primary-soft)}
@@ -85,7 +84,7 @@ details summary{cursor:pointer;font-weight:500;font-size:14px;padding:12px 0}
 .gr text.nom{fill:var(--foreground);font-weight:500}
 .bulle{position:absolute;top:0;pointer-events:none;background:var(--popover);border:1px solid var(--border);box-shadow:var(--shadow-md);border-radius:8px;padding:8px 10px;font-size:13px;white-space:nowrap;z-index:2}
 .bulle div{display:flex;gap:8px;align-items:center}
-.trait{width:16px;height:0;border-top:3px solid;display:inline-block;flex:none}
+.trait{width:24px;height:4px;display:inline-block;flex:none}
 .leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
 .leg span{display:inline-flex;gap:8px;align-items:center}
 .bal{display:grid;gap:10px}
@@ -98,10 +97,6 @@ dl.lex dt{font-weight:600}
 dl.lex dd{margin:2px 0 0;max-width:68ch}
 
 .cols{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
-@media(max-width:380px){
-  .liste a.ligne{grid-template-columns:minmax(0,1fr) 88px}
-  .ligne .mini{display:none}
-}
 @media(min-width:640px){
   h1{font-size:30px}
   .mes{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -138,8 +133,8 @@ progress::-moz-progress-bar{background:var(--primary)}
 .carre{width:12px;height:12px;display:inline-block;flex:none}
 .bulle .deux-col{justify-content:space-between;gap:16px}
 .liste a.ligne .prix{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px}
-.mes.trois{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
-.plus .rang{margin-top:10px}
+.plus .rang{margin-top:4px}
+.plus summary .att{font-weight:400}
 
 .rep>*{margin:0}
 .lien{width:fit-content}
@@ -193,4 +188,34 @@ dialog.dialogue::backdrop{background:rgb(0 0 0 / .45)}
 .liste .enregistre .corps{flex:1 1 220px}
 .rang .bas{align-self:flex-end}
 @media(max-width:380px){.part{grid-template-columns:minmax(0,1fr) 84px 42px}}
-@media(min-width:1100px){.duo{grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:40px;align-items:start}}
+@media(min-width:1100px){.duo{grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:40px;align-items:start}}
+
+/* Ce qui restait de 100 au pire moment : même échelle pour tous les placements */
+.jauge{grid-column:1/-1;display:block;height:8px;border-radius:4px;overflow:hidden;background:repeating-linear-gradient(135deg,var(--border) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px var(--border)}
+.jauge i{display:block;height:100%}
+.prix-net{font-size:24px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.phrase-cle{font-size:17px;max-width:60ch}
+
+/* Mot du lexique dans une phrase */
+.mot{color:inherit;cursor:pointer;text-decoration:underline dotted var(--primary) 2px;text-underline-offset:4px}
+.mot:hover{text-decoration-style:solid}
+
+/* Niveaux : quatre onglets, deux par ligne sur téléphone */
+.niveaux .ui-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+@media(min-width:640px){.niveaux .ui-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Rejouer sur téléphone : le résultat reste visible pendant les réglages */
+.suivi{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--popover);box-shadow:var(--shadow-md);font-size:14px}
+@media(min-width:900px){.suivi{bottom:12px}}
+.carte-lien{display:flex;align-items:center;gap:12px;padding:16px;border:1px solid var(--border);border-radius:14px;text-decoration:none}
+.carte-lien:hover{background:var(--accent)}
+.carte-lien>span{flex:1;display:grid;gap:2px}
+.sources-lecon{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px}
+@media(min-width:1100px){.suivi{display:none}}
+.pile>.ui-tabs{justify-self:start}
+.tab .duree{white-space:nowrap}
+@media(max-width:479px){
+  .tab table{font-size:13px}
+  .tab th,.tab td{padding-inline:4px}
+  .tab th:first-child{padding-left:0}
+}

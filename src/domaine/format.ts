@@ -43,6 +43,16 @@ export function duree(mois: number | null): string {
   return `${Math.floor(mois / 12)}${NBSP}ans${reste ? ` et ${reste}${NBSP}mois` : ''}`;
 }
 
+/** « 15 décembre 2026 », « 1er mai 2026 ». */
+export const dateJour = (d: Date): string => `${d.getUTCDate() === 1 ? '1er' : d.getUTCDate()} ${nomMois(d.getUTCMonth())} ${d.getUTCFullYear()}`;
+
+/** Nombre saisi avec une virgule ou un point ; null s’il est illisible ou hors bornes. */
+export function lireNombre(t: string, max: number): number | null {
+  const s = t.replace(/\s/g, '').replace(',', '.');
+  const v = /^(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : NaN;
+  return v >= 0 && v <= max ? v : null;
+}
+
 /** Minuscules sans accents, pour la recherche. */
 export const normaliser = (s: string): string =>
   s

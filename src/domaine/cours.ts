@@ -1,7 +1,7 @@
 // Accès aux cours mensuels : dates, devises, inflation, périodes.
 import { nomMois, XPF_POUR_UN_EURO } from './format.ts';
 import { mesures, type Mesures } from './mesures.ts';
-import { DEVISES, PLACEMENTS, type ClePlacement, type CleSerie, type CoursMensuels, type Devise, type Periode } from './types.ts';
+import { PLACEMENTS, type ClePlacement, type CleSerie, type CoursMensuels, type Devise, type JoursBitcoin, type Periode } from './types.ts';
 
 /** Morceau de série sans trou : `x0` est le rang de son premier mois. */
 export interface Fenetre {
@@ -10,6 +10,8 @@ export interface Fenetre {
   /** La série commence après le début demandé. */
   partielle: boolean;
 }
+
+export type Trois = Record<Devise, number>;
 
 export class Cours {
   private readonly donnees: CoursMensuels;
@@ -91,17 +93,18 @@ export class Cours {
     return mesures(f.valeurs, this.mois(f.x0), this.annee(f.x0));
   }
 
-  /**
-   * Dernière valeur dans les trois devises : prix si le placement en a un,
-   * sinon ce que valent 100 € placés au mois `x0`.
-   */
-  troisDevises(k: ClePlacement, aUnPrix: boolean, x0: number): { devise: Devise; valeur: number }[] {
-    const fin = this.dernier(k);
-    const v = this.brut(k)[fin] ?? 0;
-    const euros = aUnPrix ? v : (v / (this.brut(k)[x0] ?? v)) * 100;
-    return DEVISES.map((devise) => ({ devise, valeur: euros * this.taux(devise, fin) }));
+  /** Une somme en euros dans les trois devises, au taux du mois i. */
+  troisDevises(euros: number, i: number): Trois {
+    return { usd: euros * this.taux('usd', i), eur: euros, xpf: euros * this.taux('xpf', i) };
   }
 }
 
 /** Ramène une série à `base` à son premier mois. */
 export const rebaser = (v: readonly number[], base = 100): number[] => v.map((x) => (x / (v[0] ?? x)) * base);
+
+/** Dernier prix connu du bitcoin, avec son jour : plus récent que la moyenne du dernier mois terminé. */
+export function dernierJour(j: JoursBitcoin): { date: Date; prix: Trois } | null {
+  const i = j.eur.length - 1;
+  const [usd, eur] = [j.usd[i], j.eur[i]];
+  return usd === undefined || eur === undefined ? null : { date: new Date(Date.parse(j.debut) + i * 864e5), prix: { usd, eur, xpf: eur * XPF_POUR_UN_EURO } };
+}

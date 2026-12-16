@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { Choix, Lire, Pied, Reglages } from '../app/composants';
+import { Affichage, Choix, Lire, Pied, Reglages } from '../app/composants';
 import { changer, cours, etat } from '../app/etat';
 import { ancreComparaison, type Comparaison } from '../app/routage';
 import { rebaser } from '../domaine/cours.ts';
@@ -13,6 +13,8 @@ import { Courbe } from '../graphiques/Courbe';
 export function Comparer({ adresse }: { adresse: Comparaison | null }) {
   const c = cours.value;
   const [copie, setCopie] = useState('');
+  const [gardes, setGardes] = useState<1 | 5 | 10>(5);
+  const [raccourci, setRaccourci] = useState(false);
   if (!c) return null;
   const s = etat.value;
   const voulue: Comparaison = adresse ?? { cles: s.comparaison, periode: s.periode, devise: s.devise, vue: 'valeur', reel: s.reel };
@@ -41,11 +43,14 @@ export function Comparer({ adresse }: { adresse: Comparaison | null }) {
   const R = fenetres.map(({ k, f }) => ({ k, valeurs: f.valeurs.slice(x0 - f.x0) }));
   const base = DEVISE[x.devise].base;
   const mise = somme(base, x.devise);
+  // Un placement bien plus haut que les autres les réduit à une ligne plate.
+  const sommets = R.map((y) => Math.max(...rebaser(y.valeurs, 1))).sort((a, b) => b - a);
+  const ecrase = x.vue === 'valeur' && (sommets[0] ?? 0) > 10 * (sommets[1] ?? Infinity);
 
   const copier = async () => {
     try {
       await navigator.clipboard.writeText(location.origin + location.pathname + ancreComparaison(x));
-      setCopie(cles.includes('me') ? 'Lien copié. Votre fichier de cours n’est pas partagé.' : 'Lien copié.');
+      setCopie('Lien copié.');
     } catch {
       setCopie('La copie a échoué. Copiez l’adresse du navigateur.');
     }
@@ -61,30 +66,19 @@ export function Comparer({ adresse }: { adresse: Comparaison | null }) {
         {c.placements.map((k) => {
           const on = cles.includes(k);
           return (
-            <button key={k} class="puce" type="button" aria-pressed={on} disabled={on ? cles.length < 3 : cles.length > 3} onClick={() => choisir({ cles: c.placements.filter((y) => (y === k ? !on : cles.includes(y))) })}>
-              <Trait couleur={couleur(k)} tirets={PLACEMENT[k].tirets !== undefined} />
-              {PLACEMENT[k].nom}
+            <button key={k} class="puce" type="button" aria-label={PLACEMENT[k].nom} aria-pressed={on} disabled={on ? cles.length < 3 : cles.length > 3} onClick={() => {
+                // Le bitcoin ajouté sur 20 ans commencerait à quelques centimes : la période passe à 10 ans.
+                const court = k === 'btc' && !on && x.periode === 20;
+                setRaccourci(court);
+                choisir({ cles: c.placements.filter((y) => (y === k ? !on : cles.includes(y))), ...(court ? { periode: 10 as const } : {}) });
+              }}
+            >
+              <Trait couleur={couleur(k)} tirets={PLACEMENT[k].tirets} />
+              {PLACEMENT[k].court ?? PLACEMENT[k].nom}
             </button>
           );
         })}
       </div>
-      <div class="rang">
-        <Choix
-          nom="Vue"
-          options={[
-            { id: 'valeur', nom: 'Valeur' },
-            { id: 'baisses', nom: 'Baisses' },
-          ]}
-          valeur={x.vue}
-          onChange={(vue) => choisir({ vue })}
-        />
-        <Reglages nu reglages={['periode', 'devise']} valeurs={{ ...x, log: s.log }} onChange={choisir} />
-      </div>
-      <details class="plus">
-        <summary>Inflation et échelle</summary>
-        <Reglages reglages={x.vue === 'valeur' ? ['reel', 'log'] : ['reel']} valeurs={{ ...x, log: s.log }} onChange={choisir} />
-        {x.devise === 'usd' && x.vue === 'baisses' && <p class="att pt">Aucun réglage pour les baisses en dollars.</p>}
-      </details>
       <section class="pile">
         <h2>
           {x.vue === 'valeur' ? `${mise} placés en ` : 'Distance au dernier sommet depuis '}
@@ -96,14 +90,15 @@ export function Comparer({ adresse }: { adresse: Comparaison | null }) {
           </p>
         )}
         {sansDividendes && <p class="att pt">L’indice français ne compte pas les dividendes. Ceux des actions américaines sont donc retirés aussi.</p>}
-        <div class="leg">
-          {cles.map((k) => (
-            <span key={k}>
-              <Trait couleur={couleur(k)} tirets={PLACEMENT[k].tirets !== undefined} />
-              {PLACEMENT[k].nom}
-            </span>
-          ))}
-        </div>
+        {raccourci && x.periode === 10 && <p class="att pt">La période passe à 10 ans. Avant, un bitcoin valait très peu : son gain cacherait tout le reste.</p>}
+        {ecrase && (
+          <div class="rang">
+            <p class="pt">{log ? 'Échelle logarithmique : une même hauteur multiplie la somme par le même nombre.' : 'Une courbe monte si haut que les autres semblent plates.'}</p>
+            <button type="button" class="ui-btn ui-btn--outline ui-btn--sm" onClick={() => choisir({ log: !log })}>
+              {log ? 'Revenir à l’échelle normale' : 'Mieux voir toutes les courbes'}
+            </button>
+          </div>
+        )}
         <Courbe
           titre="Comparaison"
           dates={{ cours: c, x0 }}
@@ -113,6 +108,19 @@ export function Comparer({ adresse }: { adresse: Comparaison | null }) {
           formatAxe={x.vue === 'baisses' ? (v) => pourcent(v, 0) : (v) => sommeAxe(v, x.devise)}
           lignes={R.map(({ k, valeurs }) => ({ nom: PLACEMENT[k].nom, couleur: couleur(k), tirets: PLACEMENT[k].tirets, valeurs: x.vue === 'baisses' ? baisses(valeurs) : rebaser(valeurs, base) }))}
         />
+        <div class="rang">
+          <Reglages nu reglages={['periode']} valeurs={{ ...x, log: s.log }} onChange={choisir} />
+          <Choix
+            nom="Vue"
+            options={[
+              { id: 'valeur', nom: 'Valeur' },
+              { id: 'baisses', nom: 'Baisses' },
+            ]}
+            valeur={x.vue}
+            onChange={(vue) => choisir({ vue })}
+          />
+        </div>
+        <Affichage reglages={x.vue === 'valeur' ? ['devise', 'reel', 'log'] : ['devise', 'reel']} valeurs={{ ...x, log: s.log }} onChange={choisir} />
         <Lire quoi={x.vue === 'baisses' ? 'baisses' : log ? 'log' : 'courbe'} />
       </section>
       <div class="tab" tabIndex={0} role="region" aria-label="Tableau de comparaison">
@@ -132,7 +140,7 @@ export function Comparer({ adresse }: { adresse: Comparaison | null }) {
               return (
                 <tr key={k}>
                   <th scope="row">
-                    <Trait couleur={couleur(k)} tirets={PLACEMENT[k].tirets !== undefined} />
+                    <Trait couleur={couleur(k)} tirets={PLACEMENT[k].tirets} />
                     {PLACEMENT[k].nom}
                   </th>
                   <td>{somme(base * (1 + m.total), x.devise)}</td>
@@ -155,26 +163,28 @@ export function Comparer({ adresse }: { adresse: Comparaison | null }) {
       </div>
       <section class="pile">
         <h2>Et en partant à un autre moment ?</h2>
-        <p>Gain par an d’un placement gardé 5 ans, pour tous les mois de départ depuis 20 ans.</p>
+        <p>Boussole essaie tous les mois de départ depuis 20 ans. Voici ce que deviennent {mise}, gardés 1, 5 ou 10 ans. C’est une seule période de l’histoire, pas une promesse.</p>
+        <Choix nom="Durée gardée" options={([1, 5, 10] as const).map((n) => ({ id: n, nom: `${n} ${n > 1 ? 'ans' : 'an'}` }))} valeur={gardes} onChange={setGardes} />
         <div class="tab" tabIndex={0} role="region" aria-label="Autres départs">
           <table>
             <thead>
               <tr>
-                <th scope="col">Gardé 5 ans</th>
-                <th scope="col">Pire départ</th>
-                <th scope="col">Départ médian</th>
-                <th scope="col">Meilleur départ</th>
+                <th scope="col">Placement</th>
+                <th scope="col">Départs perdants</th>
+                <th scope="col">Au pire</th>
+                <th scope="col">Au milieu</th>
               </tr>
             </thead>
             <tbody>
               {cles.map((k) => {
-                const d = departs(c.fenetre(serie(k), 20, x.devise, x.reel).valeurs);
+                const d = departs(c.fenetre(serie(k), 20, x.devise, x.reel).valeurs, gardes * 12);
+                const v = (g: number | undefined) => (g === undefined ? '–' : somme(base * (1 + g), x.devise));
                 return (
                   <tr key={k}>
                     <th scope="row">{PLACEMENT[k].nom}</th>
-                    <td>{pourcent(d?.pire ?? null)}</td>
-                    <td>{pourcent(d?.median ?? null)}</td>
-                    <td>{pourcent(d?.meilleur ?? null)}</td>
+                    <td>{d ? `${d.perdants} sur ${d.nombre}` : '–'}</td>
+                    <td>{v(d?.pire)}</td>
+                    <td>{v(d?.median)}</td>
                   </tr>
                 );
               })}

@@ -1,10 +1,8 @@
 // État de l’application : réglages gardés sur l’appareil, cours chargés, écran affiché.
 import { computed, signal } from '@preact/signals';
 import { Cours } from '../domaine/cours.ts';
-import { avecFichier } from '../domaine/fichier.ts';
 import { ETAT_INITIAL, lireEtat, type Etat } from '../domaine/sauvegarde.ts';
 import type { CoursMensuels, JoursBitcoin } from '../domaine/types.ts';
-import { PLACEMENT } from '../donnees/placements.ts';
 import { lireAncre, type Route } from './routage';
 
 const CLE = 'boussole:etat';
@@ -20,12 +18,7 @@ function relire(): Etat {
 export const etat = signal<Etat>(relire());
 export const route = signal<Route>(lireAncre(location.hash));
 const publies = signal<CoursMensuels | null>(null);
-const fichier = computed(() => etat.value.fichier);
-/** Cours publiés, plus le fichier importé s’il y en a un. */
-export const cours = computed(() => {
-  if (fichier.value) PLACEMENT.me.nom = fichier.value.nom;
-  return publies.value && new Cours(avecFichier(publies.value, fichier.value));
-});
+export const cours = computed(() => publies.value && new Cours(publies.value));
 export const joursBitcoin = signal<JoursBitcoin | null>(null);
 export const echec = signal(false);
 

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { decider, finie, sansRienFaire, tirer, valeur } from '../../src/domaine/aveugle.ts';
-import { Cours } from '../../src/domaine/cours.ts';
-import { avecFichier, lireCours, lireNombre, lireTableau, validerFichier, type Fichier } from '../../src/domaine/fichier.ts';
+import { Cours, dernierJour } from '../../src/domaine/cours.ts';
+import { dateJour, lireNombre } from '../../src/domaine/format.ts';
+import { melanger, reperer } from '../../src/domaine/mots.ts';
 import { ETAT_INITIAL, exporterEtat, importerEtat, lireEtat } from '../../src/domaine/sauvegarde.ts';
 import { adapter, deuxMethodes, rejouer, SCENARIO_INITIAL, type Resultat, type Scenario } from '../../src/domaine/scenario.ts';
 import type { CoursMensuels } from '../../src/domaine/types.ts';
@@ -92,58 +93,33 @@ describe('à l’aveugle', () => {
   });
 });
 
-const mois = (n: number, f: (i: number) => string) => Array.from({ length: n }, (_, i) => f(i)).join('\n');
-const am = (i: number) => [2020 + Math.floor(i / 12), String((i % 12) + 1).padStart(2, '0')] as const;
-const AUJ = '2026-12-16';
-const lu = (texte: string, colonne?: number) => {
-  const t = lireTableau(texte);
-  return t && lireCours(t, colonne ?? t.proposee, AUJ);
-};
-
-describe('fichier de cours', () => {
-  it('nombres français et anglais', () => {
-    expect(['1 234,56', '1,234.56', '1.234,56', '1234.5', '12,5', '1 234', '98 €', '', 'abc', 'N/A'].map(lireNombre)).toEqual([1234.56, 1234.56, 1234.56, 1234.5, 12.5, 1234, 98, null, null, null]);
-  });
-  it('CSV français : point-virgule, jour d’abord, virgule décimale, moyenne du mois', () => {
-    const t = `Date;Valeur\n` + mois(14, (i) => `05/${am(i)[1]}/${am(i)[0]};100,5\n25/${am(i)[1]}/${am(i)[0]};101,5`);
-    expect(lu(t)).toEqual({ debut: '2020-01', fin: '2021-02', valeurs: Array<number>(14).fill(101) });
-  });
-  it('CSV anglais : clôture proposée, guillemets, mois d’abord, ordre inversé', () => {
-    const l = mois(14, (i) => `"${am(i)[1]}/28/${am(i)[0]}","9","1,${100 + i}.50"`).split('\n').reverse().join('\n');
-    const t = lireTableau(`"Date","Open","Close"\n${l}`);
-    expect(t?.colonnes.map((x) => x.nom)).toEqual(['Open', 'Close']);
-    expect([t?.proposee, t?.ambigu]).toEqual([2, false]);
-    const r = lu(`"Date","Open","Close"\n${l}`);
-    expect(r && 'valeurs' in r && [r.debut, r.valeurs[0], r.valeurs[13]]).toEqual(['2020-01', 1100.5, 1113.5]);
-  });
-  it('sans en-tête, dates AAAA-MM, ordre ambigu signalé', () => {
-    expect(lu(mois(13, (i) => `${am(i)[0]}-${am(i)[1]},${i + 1}`))).toMatchObject({ debut: '2020-01', fin: '2021-01' });
-    expect(lireTableau(`d;v\n` + mois(13, (i) => `01/${am(i)[1]}/${am(i)[0]};1`))?.ambigu).toBe(true);
-  });
-  it('refuse : mois manquant, prix nul, trop court, pas de dates ; ignore le mois en cours et l’avant 2006', () => {
-    expect(lu(`d;v\n` + mois(14, (i) => (i === 5 ? '' : `${am(i)[0]}-${am(i)[1]}-01;1`)))).toEqual({ erreur: 'Il manque un mois : 06/2020.' });
-    expect(lu(`d;v\n` + mois(14, (i) => `${am(i)[0]}-${am(i)[1]}-01;${i === 5 ? 0 : 1}`))).toHaveProperty('erreur');
-    expect(lu(`d;v\n2020-01-01;1`)).toHaveProperty('erreur');
-    expect(lireTableau('bonjour\ntout le monde')).toBeNull();
-    expect(lireTableau('')).toBeNull();
-    const t = `d;v\n2005-12-01;9\n` + Array.from({ length: 252 }, (_, i) => `${2006 + Math.floor(i / 12)}-${am(i)[1]}-01;1`).join('\n');
-    expect(lu(t)).toMatchObject({ debut: '2006-01', fin: '2026-11' });
-  });
-  it('placé sur l’axe des cours et converti', () => {
-    const f: Fichier = { nom: 'Test', devise: 'usd', debut: '2019-12', valeurs: [10, 20, 30] };
-    const c = new Cours(avecFichier(petit, f));
-    expect(c.brut('me')).toEqual([null, 8, 16]);
-    expect(c.placements).toContain('me');
-    expect(p.placements).not.toContain('me');
-    expect(new Cours(avecFichier(petit, { ...f, devise: 'xpf', debut: '2019-10' })).brut('me')[0]).toBeCloseTo(20 * 0.00838, 8);
-  });
+it('sauvegarde : scénarios gardés, valeurs abîmées et ancien fichier importé écartés', () => {
+  const e = { ...ETAT_INITIAL, niveau: 'pratique' as const, scenario: S, scenarios: [{ ...S, nom: 'Essai' }] };
+  expect(importerEtat(exporterEtat(e, '2026-12-16'))).toEqual(e);
+  const r = lireEtat({ scenario: { ...S, frais: 99 }, scenarios: [{ ...S }, null, 3], comparaison: ['us', 'me', 'or'], fichier: { nom: 'Ancien' } });
+  expect([r.scenario, r.scenarios, r.comparaison]).toEqual([SCENARIO_INITIAL, [], ['us', 'or']]);
+  expect(r).not.toHaveProperty('fichier');
 });
 
-it('sauvegarde : scénarios et fichier gardés, valeurs abîmées écartées', () => {
-  const fichier: Fichier = { nom: 'Fonds', devise: 'eur', debut: '2020-01', valeurs: Array<number>(13).fill(2) };
-  const e = { ...ETAT_INITIAL, niveau: 'avance' as const, fichier, scenario: S, scenarios: [{ ...S, nom: 'Essai' }] };
-  expect(importerEtat(exporterEtat(e, AUJ))).toEqual(e);
-  const r = lireEtat({ scenario: { ...S, frais: 99 }, scenarios: [{ ...S }, null, 3], fichier: { ...fichier, valeurs: [1, -2] } });
-  expect([r.scenario, r.scenarios, r.fichier]).toEqual([SCENARIO_INITIAL, [], null]);
-  expect(validerFichier({ ...fichier, debut: '2020-13' })).toBeNull();
+it('nombre saisi : virgule ou point, bornes', () => {
+  expect(['0,3', '0.3', '1 000', '', 'abc', '-1', '11', '1,2,3', '5,'].map((t) => lireNombre(t, 1000))).toEqual([0.3, 0.3, 1000, null, null, null, 11, null, 5]);
+  expect(lireNombre('11', 10)).toBeNull();
+});
+
+it('dernier jour du bitcoin : prix et date', () => {
+  const d = dernierJour({ debut: '2026-11-30', usd: [10, 11], eur: [9, 10] });
+  expect(d && [dateJour(d.date), d.prix.usd, d.prix.eur, Math.round(d.prix.xpf)]).toEqual(['1er décembre 2026', 11, 10, 1193]);
+  expect(dernierJour({ debut: '2026-11-30', usd: [], eur: [] })).toBeNull();
+});
+
+describe('mots du lexique', () => {
+  it('le plus long d’abord, au pluriel, une seule fois, sans couper un mot', () => {
+    const r = reperer(['Les intérêts composés et les intérêts.', 'Des actions, une action, une réaction.'], ['Action', 'Intérêts', 'Intérêts composés']);
+    expect(r[0]).toEqual(['Les ', { mot: 'Intérêts composés', ecrit: 'intérêts composés' }, ' et les ', { mot: 'Intérêts', ecrit: 'intérêts' }, '.']);
+    expect(r[1]).toEqual(['Des ', { mot: 'Action', ecrit: 'actions' }, ', une action, une réaction.']);
+  });
+  it('mélanger garde toutes les réponses', () => {
+    expect(melanger([1, 2, 3], () => 0)).toEqual([2, 3, 1]);
+    expect([...melanger([1, 2, 3, 4])].sort()).toEqual([1, 2, 3, 4]);
+  });
 });

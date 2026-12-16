@@ -1,9 +1,8 @@
 // Réglages et progression : un seul objet, gardé sur l’appareil et exportable (spec 006).
-import { validerFichier, type Fichier } from './fichier.ts';
 import { SCENARIO_INITIAL, type Parts, type Scenario } from './scenario.ts';
 import { DEVISES, PERIODES, PLACEMENTS, type ClePlacement, type Devise, type Periode } from './types.ts';
 
-export const NIVEAUX_LECONS = ['debutant', 'intermediaire', 'avance'] as const;
+export const NIVEAUX_LECONS = ['debutant', 'intermediaire', 'avance', 'pratique'] as const;
 export type Niveau = (typeof NIVEAUX_LECONS)[number];
 export type ScenarioNomme = Scenario & { nom: string };
 
@@ -21,8 +20,6 @@ export interface Etat {
   /** Scénario affiché dans Rejouer, et scénarios enregistrés. */
   scenario: Scenario;
   scenarios: ScenarioNomme[];
-  /** Cours importés par l’utilisateur (spec 007). */
-  fichier: Fichier | null;
 }
 
 export const ETAT_INITIAL: Etat = {
@@ -37,7 +34,6 @@ export const ETAT_INITIAL: Etat = {
   accueilVu: false,
   scenario: SCENARIO_INITIAL,
   scenarios: [],
-  fichier: null,
 };
 
 const parmi = <T>(liste: readonly T[], v: unknown, defaut: T): T => (liste.includes(v as T) ? (v as T) : defaut);
@@ -84,7 +80,6 @@ export function lireEtat(brut: unknown): Etat {
           return s && typeof nom === 'string' ? [{ ...s, nom: nom.slice(0, 40) }] : [];
         })
       : [],
-    fichier: validerFichier(b['fichier']),
   };
 }
 

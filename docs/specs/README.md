@@ -10,4 +10,5 @@ Une fonctionnalité = un fichier, validé avant le code.
 | [004](004-lecons-et-lexique.md) | Leçons et lexique | 1 (débutant, intermédiaire), 2 (avancé) | codée |
 | [005](005-rejouer.md) | Rejouer | 2 | codée |
 | [006](006-application.md) | Application, réglages, hors ligne | 1 | codée |
-| [007](007-import-de-cours.md) | Importer un fichier de cours | 3 | codée |
+| [007](007-import-de-cours.md) | Importer un fichier de cours | 3 | retirée |
+| [008](008-clarte-et-pratique.md) | Chiffres clairs, lecture rapide, leçons à pratiquer | 4 | codée |

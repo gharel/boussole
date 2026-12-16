@@ -1,6 +1,6 @@
 # 007 : importer un fichier de cours
 
-Statut : codée en 0.2.0 le 16 décembre 2026. Écrite en même temps que le code, l’utilisateur ayant demandé de faire tous les lots.
+Statut : **retirée en 0.3.0**, jugée sans intérêt par l’utilisateur. Codée en 0.2.0 le 16 décembre 2026. Écrite en même temps que le code, l’utilisateur ayant demandé de faire tous les lots.
 
 ## Besoin
 Suivre et comparer un placement absent de Boussole, par exemple un ETF précis ou une action, faute de source libre à publier.

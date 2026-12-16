@@ -1,10 +1,11 @@
-import { useRef, useState } from 'preact/hooks';
-import { Lire, Pied, Reglages } from '../app/composants';
+import { useState } from 'preact/hooks';
+import { Choix, Lire, Pied } from '../app/composants';
 import { changer, cours, etat } from '../app/etat';
-import { AJOUT, decider, DEPART, DUREE, finie, PAS, sansRienFaire, tirer, valeur, type Decision, type Partie } from '../domaine/aveugle.ts';
+import { Icone } from '../app/icones';
 import type { Cours } from '../domaine/cours.ts';
-import { DEVISE, nomMois, nombre, somme, sommeAxe } from '../domaine/format.ts';
+import { DEVISE, lireNombre, nombre, nomMois, somme, sommeAxe } from '../domaine/format.ts';
 import { adapter, deuxMethodes, rejouer, totalParts, type Refus, type Resultat, type Scenario } from '../domaine/scenario.ts';
+import { DEVISES } from '../domaine/types.ts';
 import { PLACEMENT } from '../donnees/placements.ts';
 import { Trait } from '../graphiques/commun';
 import { Courbe } from '../graphiques/Courbe';
@@ -21,26 +22,36 @@ export function Rejouer() {
         <h1 tabIndex={-1}>Rejouer</h1>
         <p class="att">Placez une somme fictive dans le passé et regardez ce qu’elle aurait vécu.</p>
       </div>
-      <Reglages reglages={['devise']} />
       <div class="duo">
-        <Formulaire c={c} s={s} />
         <div class="pile">{'refus' in r ? <Explication c={c} r={r} /> : <Bilan c={c} r={r} s={s} />}</div>
+        <Formulaire c={c} s={s} r={r} />
       </div>
       {!('refus' in r) && <DeuxMethodes c={c} s={s} />}
       <Enregistres s={s} />
-      <Aveugle c={c} />
+      <a class="carte-lien" href="#aveugle">
+        <span>
+          <b>Jouer à l’aveugle</b>
+          <span class="att pt">Une vraie période de 5 ans, sans nom ni date. À vous de décider.</span>
+        </span>
+        <Icone nom="droite" />
+      </a>
       <Pied />
     </>
   );
 }
 
-function Formulaire({ c, s }: { c: Cours; s: Scenario }) {
-  const poser = (p: Partial<Scenario>) => changer({ scenario: { ...s, ...p } });
-  const annees: number[] = [];
-  for (let a = c.annee(0); a <= c.annee(c.fin - 1); a++) annees.push(a);
-  const signe = DEVISE[s.devise].signe;
-  const total = totalParts(s.parts);
-  const champ = (id: string, nom: string, v: number, max: number, recevoir: (v: number) => void, pas = 'any') => (
+/** Nombre saisi à la française : « 0,3 » comme « 0.3 ». */
+function ChampNombre({ id, nom, valeur, max, onChange }: { id: string; nom: string; valeur: number; max: number; onChange: (v: number) => void }) {
+  const ecrire = (v: number) => String(Number(v.toFixed(2))).replace('.', ',');
+  const [texte, setTexte] = useState(() => ecrire(valeur));
+  const lu = lireNombre(texte, max);
+  // Un scénario ouvert change la valeur sans passer par la saisie.
+  const [connue, setConnue] = useState(valeur);
+  if (connue !== valeur) {
+    setConnue(valeur);
+    if (lu !== valeur) setTexte(ecrire(valeur));
+  }
+  return (
     <div class="ui-field">
       <label class="ui-label" for={id}>
         {nom}
@@ -48,22 +59,37 @@ function Formulaire({ c, s }: { c: Cours; s: Scenario }) {
       <input
         class="ui-input"
         id={id}
-        type="number"
         inputMode="decimal"
-        min="0"
-        max={max}
-        step={pas}
-        value={Number(v.toFixed(2))}
+        autocomplete="off"
+        value={texte}
+        aria-invalid={lu === null}
+        aria-describedby={lu === null ? `${id}-erreur` : undefined}
         onInput={(e) => {
-          const i = e.currentTarget;
-          if (i.value !== '' && i.checkValidity()) recevoir(i.valueAsNumber);
+          setTexte(e.currentTarget.value);
+          const v = lireNombre(e.currentTarget.value, max);
+          if (v !== null) onChange(v);
         }}
       />
+      {lu === null && (
+        <p class="pt" id={`${id}-erreur`}>
+          Écrivez un nombre entre 0 et {nombre(max)}.
+        </p>
+      )}
     </div>
   );
+}
+
+function Formulaire({ c, s, r }: { c: Cours; s: Scenario; r: Resultat | Refus }) {
+  const poser = (p: Partial<Scenario>) => changer({ scenario: { ...s, ...p } });
+  const annees: number[] = [];
+  for (let a = c.annee(0); a <= c.annee(c.fin - 1); a++) annees.push(a);
+  const signe = DEVISE[s.devise].signe;
+  const total = totalParts(s.parts);
+  const champ = (id: string, nom: string, v: number, max: number, recevoir: (v: number) => void) => <ChampNombre key={`${id}-${s.devise}`} id={id} nom={nom} valeur={v} max={max} onChange={recevoir} />;
   return (
     <form class="pile" onSubmit={(e) => e.preventDefault()}>
       <h2>Votre scénario</h2>
+      <Choix nom="Devise" options={DEVISES.map((d) => ({ id: d, nom: DEVISE[d].nom }))} valeur={s.devise} onChange={(d) => changer({ devise: d })} />
       <div class="champs">
         {champ('s-somme', `Somme de départ (${signe})`, s.somme, 1e9, (somme) => poser({ somme }))}
         {champ('s-mensuel', `Versement par mois (${signe})`, s.mensuel, 1e8, (mensuel) => poser({ mensuel }))}
@@ -110,6 +136,21 @@ function Formulaire({ c, s }: { c: Cours; s: Scenario }) {
         <input class="ui-switch" type="checkbox" role="switch" checked={s.equilibre} onChange={(e) => poser({ equilibre: e.currentTarget.checked })} />
         <span>Revenir à cette répartition chaque janvier</span>
       </label>
+      <div class="suivi" aria-hidden="true">
+        {'refus' in r ? (
+          <span>{total === 100 ? 'Scénario à compléter' : `Total : ${total} %, il faut 100 %`}</span>
+        ) : (
+          <>
+            <span>
+              Valeur finale : <b class="num">{somme(r.valeurs.at(-1) ?? 0, s.devise)}</b>
+            </span>
+            <span class="att num">
+              creux {r.creux > 0 ? '−' : ''}
+              {somme(r.creux, s.devise)}
+            </span>
+          </>
+        )}
+      </div>
     </form>
   );
 }
@@ -138,6 +179,30 @@ function Bilan({ c, r, s }: { c: Cours; r: Resultat; s: Scenario }) {
       <h2>
         De {c.date(r.x0)} à {c.date(r.x0 + r.valeurs.length - 1)}
       </h2>
+      <p class="phrase-cle">
+        Vous avez versé {f(r.verses.at(-1) ?? 0)}. Vous avez <b>{f(r.valeurs.at(-1) ?? 0)}</b>. Au pire moment, vous aviez perdu <b>{f(r.creux)}</b> depuis le plus haut.
+      </p>
+      <div class="leg">
+        <span>
+          <Trait couleur="var(--primary)" />
+          Valeur
+        </span>
+        <span>
+          <Trait couleur="var(--muted-foreground)" tirets />
+          Total versé
+        </span>
+      </div>
+      <Courbe
+        titre="Valeur du scénario"
+        dates={{ cours: c, x0: r.x0 }}
+        hauteur={280}
+        format={f}
+        formatAxe={(v) => sommeAxe(v, d)}
+        lignes={[
+          { nom: 'Valeur', valeurs: r.valeurs, couleur: 'var(--primary)' },
+          { nom: 'Total versé', valeurs: r.verses, couleur: 'var(--muted-foreground)', tirets: '6 4' },
+        ]}
+      />
       <dl class="mes deux">
         <div>
           <dt>Valeur finale</dt>
@@ -173,27 +238,6 @@ function Bilan({ c, r, s }: { c: Cours; r: Resultat; s: Scenario }) {
           </dd>
         </div>
       </dl>
-      <div class="leg">
-        <span>
-          <Trait couleur="var(--primary)" />
-          Valeur
-        </span>
-        <span>
-          <Trait couleur="var(--muted-foreground)" tirets />
-          Total versé
-        </span>
-      </div>
-      <Courbe
-        titre="Valeur du scénario"
-        dates={{ cours: c, x0: r.x0 }}
-        hauteur={280}
-        format={f}
-        formatAxe={(v) => sommeAxe(v, d)}
-        lignes={[
-          { nom: 'Valeur', valeurs: r.valeurs, couleur: 'var(--primary)' },
-          { nom: 'Total versé', valeurs: r.verses, couleur: 'var(--muted-foreground)', tirets: '5 4' },
-        ]}
-      />
       <Lire quoi="courbe" />
       <p class="att pt">Les performances passées ne préjugent pas des performances futures. Calcul avant impôts.</p>
     </>
@@ -217,7 +261,7 @@ function DeuxMethodes({ c, s }: { c: Cours; s: Scenario }) {
       <div class="leg">
         {L.map((l) => (
           <span key={l.nom}>
-            <Trait couleur={l.couleur} tirets={l.tirets !== undefined} />
+            <Trait couleur={l.couleur} tirets={l.tirets} />
             {l.nom}
           </span>
         ))}
@@ -334,71 +378,6 @@ function Enregistres({ s }: { s: Scenario }) {
           ))}
         </ul>
       )}
-    </section>
-  );
-}
-
-function Aveugle({ c }: { c: Cours }) {
-  const [p, setP] = useState<Partie | null>(null);
-  const bloc = useRef<HTMLDivElement>(null);
-  const focus = () => requestAnimationFrame(() => bloc.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true }));
-  const lancer = () => {
-    setP(tirer(c));
-    focus();
-  };
-  const jouer = (d: Decision) => {
-    if (p) setP(decider(p, d));
-    focus();
-  };
-  const bouton = (d: Decision, nom: string, principal = false) => (
-    <button key={d} type="button" class={`ui-btn${principal ? '' : ' ui-btn--outline'}`} onClick={() => jouer(d)}>
-      {nom}
-    </button>
-  );
-  const fin = p !== null && finie(p);
-  return (
-    <section class="pile">
-      <h2>À l’aveugle</h2>
-      <p>
-        Une vraie période de 5 ans, sans nom ni date. Tous les {PAS} mois, vous décidez. La période se révèle à la fin.
-      </p>
-      <div class="pile" ref={bloc}>
-        {!p ? (
-          <button class="ui-btn auto" type="button" onClick={lancer}>
-            Lancer une période
-          </button>
-        ) : (
-          <>
-            <p role="status">
-              {fin ? 'À la fin, vous avez' : p.parts > 0 ? `Vos ${somme(DEPART + p.ajoute)} valent` : 'Vous avez vendu. Vous gardez'} <b class="num">{somme(valeur(p))}</b>.{!fin && ` Mois ${p.mois} sur ${DUREE}.`}
-            </p>
-            <Courbe
-              titre={fin ? `${PLACEMENT[p.cle].nom}, période révélée` : 'Période cachée'}
-              hauteur={220}
-              {...(fin ? { dates: { cours: c, x0: p.x0 } } : { enMois: true })}
-              lignes={[{ nom: `${somme(DEPART)} placés au départ`, valeurs: p.valeurs.slice(0, p.mois + 1), couleur: 'var(--primary)' }]}
-            />
-            <p class="att pt">La courbe montre {somme(DEPART)} placés au premier mois, sans aucune décision.</p>
-            {fin ? (
-              <>
-                <p>
-                  C’était <b>{PLACEMENT[p.cle].nom}</b>, de {c.date(p.x0)} à {c.date(p.x0 + DUREE)}.
-                </p>
-                <p>
-                  Sans rien faire, vous auriez <b class="num">{somme(sansRienFaire(p))}</b>
-                  {p.ajoute > 0 && `, dont ${somme(p.ajoute)} gardés de côté`}.{p.decisions === 0 && ' C’est votre choix : vous avez tout gardé.'}
-                </p>
-                <p>Une seule période ne dit pas quelle décision est bonne en général.</p>
-                <button class="ui-btn auto" type="button" onClick={lancer}>
-                  Lancer une autre période
-                </button>
-              </>
-            ) : (
-              <div class="rang">{p.parts > 0 ? [bouton('garder', `Garder ${PAS} mois`, true), bouton('renforcer', `Ajouter ${somme(AJOUT)}`), bouton('vendre', 'Tout vendre')] : [bouton('garder', `Attendre ${PAS} mois`, true), bouton('racheter', 'Tout racheter')]}</div>
-            )}
-          </>
-        )}
-      </div>
     </section>
   );
 }

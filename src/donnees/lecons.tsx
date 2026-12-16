@@ -8,6 +8,7 @@ import type { Niveau } from '../domaine/sauvegarde.ts';
 import { rejouer } from '../domaine/scenario.ts';
 import type { CleSerie } from '../domaine/types.ts';
 import { Courbe } from '../graphiques/Courbe';
+import { PRATIQUE } from './lecons-pratique';
 import type { Lecture } from './lire.ts';
 
 export interface Question {
@@ -34,6 +35,9 @@ export interface Lecon {
   /** Bouton qui change le taux d’un prêt. */
   reglage?: true;
   lien?: { nom: string; url: string };
+  /** Remplace « Un exemple ». */
+  titreExemple?: string;
+  sources?: { nom: string; url: string }[];
   retenir: string[];
   questions: [Question, Question, Question];
 }
@@ -42,6 +46,7 @@ export const NIVEAUX = [
   { id: 'debutant', nom: 'Débutant', pour: 'Vous n’avez jamais investi. Commencez ici.' },
   { id: 'intermediaire', nom: 'Intermédiaire', pour: 'Vous connaissez les actions et les obligations.' },
   { id: 'avance', nom: 'Avancé', pour: 'Vous voulez comparer et comprendre les détails.' },
+  { id: 'pratique', nom: 'Se lancer', pour: 'Avant de placer de l’argent : ce qu’il faut vérifier et demander.' },
 ] as const;
 
 const q = (texte: string, reponses: string[], bonne: number, explication: string): Question => ({ texte, reponses, bonne, explication });
@@ -122,7 +127,7 @@ export const LECONS: Lecon[] = [
     questions: [
       q('Les prix montent. Votre billet de 100 € achète…', ['plus de choses', 'moins de choses', 'autant de choses'], 1, 'Le billet ne change pas, mais les choses coûtent plus cher.'),
       q('Que veut dire le mot inflation ?', ['Les prix montent', 'Les salaires montent', 'La bourse monte'], 0, 'L’inflation parle des prix de ce que vous achetez.'),
-      q('Votre épargne gagne 1 €. Les prix montent de 3 €. Que se passe-t-il ?', ['Vous pouvez acheter plus', 'Vous pouvez acheter moins'], 1, 'Votre somme grossit moins vite que les prix.'),
+      q('Votre épargne gagne 1 €. Les prix montent de 3 €. Que se passe-t-il ?', ['Vous pouvez acheter plus', 'Vous pouvez acheter moins', 'Rien ne change pour vous'], 1, 'Votre somme grossit moins vite que les prix.'),
     ],
   },
   {
@@ -158,8 +163,8 @@ export const LECONS: Lecon[] = [
     retenir: ['Une action est un morceau d’entreprise.', 'Elle peut monter. Elle peut aussi baisser beaucoup.'],
     questions: [
       q('Vous achetez une action. Vous avez…', ['prêté de l’argent à l’entreprise', 'un petit morceau de l’entreprise', 'un gain garanti'], 1, 'Vous possédez une petite partie de l’entreprise. Rien n’est garanti.'),
-      q('Qu’est-ce qu’un dividende ?', ['De l’argent versé par l’entreprise', 'Une taxe', 'Le prix de l’action'], 0, 'L’entreprise partage une partie de son bénéfice.'),
-      q('L’entreprise ferme et ne peut plus payer. Votre action…', ['garde son prix', 'peut ne plus rien valoir'], 1, 'Vous pouvez perdre tout l’argent placé dans cette action.'),
+      q('Qu’est-ce qu’un dividende ?', ['De l’argent versé par l’entreprise', 'Une taxe payée à l’État chaque année', 'Le prix de l’action'], 0, 'L’entreprise partage une partie de son bénéfice.'),
+      q('L’entreprise ferme et ne peut plus payer. Votre action…', ['garde son prix de départ', 'peut ne plus rien valoir', 'devient une obligation'], 1, 'Vous pouvez perdre tout l’argent placé dans cette action.'),
     ],
   },
   {
@@ -177,7 +182,7 @@ export const LECONS: Lecon[] = [
     questions: [
       q('Une obligation, c’est…', ['un prêt', 'un morceau d’entreprise', 'une pièce d’or'], 0, 'Vous prêtez votre argent, puis on vous le rend.'),
       q('Que recevez-vous chaque année ?', ['Des intérêts', 'Toute la somme prêtée', 'Rien'], 0, 'Les intérêts sont le prix payé pour votre prêt.'),
-      q('Quel est le risque d’une obligation ?', ['Il n’y en a pas', 'Celui qui emprunte ne rembourse pas'], 1, 'Un État ou une entreprise peut avoir de graves problèmes d’argent.'),
+      q('Quel est le risque d’une obligation ?', ['Il n’y a aucun risque avec un prêt', 'L’emprunteur ne rembourse pas', 'Vous devez prêter encore plus'], 1, 'Un État ou une entreprise peut avoir de graves problèmes d’argent.'),
     ],
   },
   {
@@ -209,9 +214,9 @@ export const LECONS: Lecon[] = [
     },
     retenir: ['Un gain possible va souvent avec un risque.', 'Regardez toujours la pire baisse.'],
     questions: [
-      q('Vous avez besoin de cet argent dans 3 mois. Que risque-t-il en actions ?', ['Rien', 'De valoir moins le jour où vous en avez besoin'], 1, 'Une baisse peut durer des années. Trois mois peuvent être trop courts.'),
-      q('Après une forte baisse, la valeur revient…', ['toujours', 'parfois, après des années, ou jamais'], 1, 'Personne ne peut promettre le retour.'),
-      q('Deux placements ont le même gain. Que regardez-vous aussi ?', ['Leur nom', 'Leur pire baisse'], 1, 'La pire baisse montre ce que vous auriez pu vivre.'),
+      q('Vous avez besoin de cet argent dans 3 mois. Que risque-t-il en actions ?', ['Rien, trois mois suffisent pour gagner', 'De valoir moins ce jour-là', 'De devenir une obligation'], 1, 'Une baisse peut durer des années. Trois mois peuvent être trop courts.'),
+      q('Après une forte baisse, la valeur revient…', ['toujours, il suffit d’attendre un peu', 'parfois, ou jamais', 'toujours, car l’État rembourse'], 1, 'Personne ne peut promettre le retour.'),
+      q('Deux placements ont le même gain. Que regardez-vous aussi ?', ['Leur nom', 'Leur pire baisse', 'Leur couleur sur le graphique'], 1, 'La pire baisse montre ce que vous auriez pu vivre.'),
     ],
   },
   {
@@ -223,9 +228,9 @@ export const LECONS: Lecon[] = [
     lien: { nom: 'Ouvrir le site de l’AMF', url: 'https://www.amf-france.org/fr/espace-epargnants' },
     retenir: ['Un gros gain sans risque n’existe pas.', 'Prenez toujours le temps de vérifier.'],
     questions: [
-      q('On vous promet de doubler votre argent sans risque. Que faites-vous ?', ['Je paie vite', 'Je paie une petite somme', 'Je ne paie pas et je vérifie'], 2, 'Même une petite somme est perdue. Vérifiez d’abord.'),
-      q('Un conseiller demande votre mot de passe au téléphone. Que faites-vous ?', ['Je le donne', 'Je refuse et je raccroche'], 1, 'Un vrai conseiller ne demande jamais votre mot de passe.'),
-      q('On vous dit : « Payez ce soir, demain ce sera trop tard. » C’est…', ['une bonne raison de payer', 'un signe d’arnaque'], 1, 'On vous presse pour vous empêcher de réfléchir.'),
+      q('On vous promet de doubler votre argent sans risque. Que faites-vous ?', ['Je paie vite, avant la fin de l’offre', 'Je paie une petite somme pour essayer', 'Je ne paie pas et je vérifie'], 2, 'Même une petite somme est perdue. Vérifiez d’abord.'),
+      q('Un conseiller demande votre mot de passe au téléphone. Que faites-vous ?', ['Je le donne, car il travaille à ma banque', 'Je refuse et je raccroche', 'Je donne seulement la moitié'], 1, 'Un vrai conseiller ne demande jamais votre mot de passe.'),
+      q('On vous dit : « Payez ce soir, demain ce sera trop tard. » C’est…', ['une bonne raison de payer vite', 'un signe d’arnaque', 'une règle normale de la bourse'], 1, 'On vous presse pour vous empêcher de réfléchir.'),
     ],
   },
 
@@ -269,8 +274,8 @@ export const LECONS: Lecon[] = [
     },
     retenir: ['Les intérêts rapportent aussi des intérêts.', 'Le temps compte beaucoup.'],
     questions: [
-      q('La ligne « Vous laissez les intérêts » monte de plus en plus vite. Pourquoi ?', ['Vous ajoutez de l’argent', 'Les intérêts rapportent aussi', 'Les prix baissent'], 1, 'Votre somme de départ ne change pas. Ce sont les intérêts qui grossissent.'),
-      q('Vous retirez les intérêts chaque année. Votre somme…', ['rapporte la même chose chaque année', 'rapporte de plus en plus'], 0, 'Les intérêts retirés ne rapportent plus rien.'),
+      q('La ligne « Vous laissez les intérêts » monte de plus en plus vite. Pourquoi ?', ['Vous ajoutez de l’argent chaque mois', 'Les intérêts rapportent aussi', 'Les prix baissent'], 1, 'Votre somme de départ ne change pas. Ce sont les intérêts qui grossissent.'),
+      q('Vous retirez les intérêts chaque année. Votre somme…', ['rapporte la même chose chaque année', 'rapporte de plus en plus chaque année', 'ne rapporte plus rien'], 0, 'Les intérêts retirés ne rapportent plus rien.'),
       q('Qu’est-ce qui renforce le plus cet effet ?', ['Le temps', 'La couleur du graphique', 'Le jour de la semaine'], 0, 'Chaque année, il y a un peu plus d’intérêts qui rapportent.'),
     ],
   },
@@ -290,9 +295,9 @@ export const LECONS: Lecon[] = [
     },
     retenir: ['Un ETF est un panier qui copie une liste.', 'Beaucoup d’entreprises ne veut pas dire sans risque.'],
     questions: [
-      q('La liste copiée perd la moitié de sa valeur. L’ETF…', ['ne bouge pas', 'perd environ la moitié aussi', 'monte'], 1, 'L’ETF copie la liste, à la hausse comme à la baisse.'),
+      q('La liste copiée perd la moitié de sa valeur. L’ETF…', ['ne bouge pas, car il est partagé', 'perd environ la moitié aussi', 'monte'], 1, 'L’ETF copie la liste, à la hausse comme à la baisse.'),
       q('Comment s’appelle la liste copiée par l’ETF ?', ['Un indice', 'Un dividende', 'Un coupon'], 0, 'Un indice est une liste qui résume un marché.'),
-      q('Pourquoi acheter un panier et non une seule action ?', ['Pour ne jamais perdre', 'Pour ne pas dépendre d’une seule entreprise'], 1, 'Une entreprise qui ferme fait moins mal. Mais tout le panier peut baisser.'),
+      q('Pourquoi acheter un panier et non une seule action ?', ['Pour être certain de ne jamais perdre', 'Pour ne pas tout miser sur une seule', 'Pour ne payer aucun frais'], 1, 'Une entreprise qui ferme fait moins mal. Mais tout le panier peut baisser.'),
     ],
   },
   {
@@ -308,8 +313,8 @@ export const LECONS: Lecon[] = [
     retenir: ['L’or ne verse rien.', 'L’or peut baisser pendant des années.'],
     questions: [
       q('Combien l’or vous verse-t-il chaque année ?', ['Rien', '3 € pour 100 €', 'Cela dépend de l’année'], 0, 'L’or ne verse rien. Seul son prix change.'),
-      q('Comment gagnez-vous de l’argent avec l’or ?', ['En le gardant dans un coffre', 'En le revendant plus cher'], 1, 'Sans revente plus chère, il n’y a pas de gain.'),
-      q('Le prix de l’or peut-il baisser ?', ['Non, c’est un métal rare', 'Oui, parfois pendant des années'], 1, 'Être rare ne protège pas d’une baisse.'),
+      q('Comment gagnez-vous de l’argent avec l’or ?', ['En le gardant longtemps dans un coffre', 'En le revendant plus cher', 'En touchant ses intérêts'], 1, 'Sans revente plus chère, il n’y a pas de gain.'),
+      q('Le prix de l’or peut-il baisser ?', ['Non, c’est un métal rare', 'Oui, pendant des années', 'Oui, mais jamais plus d’un mois'], 1, 'Être rare ne protège pas d’une baisse.'),
     ],
   },
   {
@@ -323,8 +328,8 @@ export const LECONS: Lecon[] = [
     retenir: ['Les taux montent : le prix des anciennes obligations baisse.', 'Les taux baissent : leur prix monte.'],
     questions: [
       q('Les nouveaux prêts rapportent 2 € au lieu de 3 €. Le prix de votre prêt à 3 €…', ['monte', 'baisse', 'ne change pas'], 0, 'Votre prêt rapporte plus que les nouveaux. Il vaut donc plus cher.'),
-      q('Les taux montent. Vous gardez votre obligation jusqu’à la fin. On vous rend…', ['moins que la somme prêtée', 'la somme prêtée, si l’emprunteur peut payer'], 1, 'La baisse de prix compte seulement si vous vendez avant la fin.'),
-      q('Qu’est-ce que le taux ?', ['Ce que rapporte un prêt chaque année', 'La durée du prêt'], 0, 'Un taux de 3 % veut dire : 3 € par an pour 100 €.'),
+      q('Les taux montent. Vous gardez votre obligation jusqu’à la fin. On vous rend…', ['moins que la somme prêtée, car le prix a baissé', 'la somme prêtée, si l’emprunteur peut payer', 'plus que la somme prêtée'], 1, 'La baisse de prix compte seulement si vous vendez avant la fin.'),
+      q('Qu’est-ce que le taux ?', ['Ce que rapporte un prêt chaque année', 'Le nombre d’années que dure un prêt', 'La somme totale que vous avez prêtée'], 0, 'Un taux de 3 % veut dire : 3 € par an pour 100 €.'),
     ],
   },
   {
@@ -365,9 +370,9 @@ export const LECONS: Lecon[] = [
     },
     retenir: ['Partager réduit le risque.', 'Partager ne supprime pas le risque.'],
     questions: [
-      q('Vous partagez votre argent entre trois placements. Pouvez-vous perdre ?', ['Non, jamais', 'Oui, mais un seul échec fait moins mal'], 1, 'Le risque est plus petit. Il existe toujours.'),
-      q('Vous avez 5 actions de 5 banques. Votre argent est-il bien partagé ?', ['Oui, il y a 5 actions', 'Non, elles peuvent baisser ensemble'], 1, 'Des placements qui se ressemblent baissent souvent en même temps.'),
-      q('Que veut dire diversifier ?', ['Partager son argent entre plusieurs placements', 'Changer de placement chaque jour'], 0, 'L’idée est de ne pas dépendre d’un seul placement.'),
+      q('Vous partagez votre argent entre trois placements. Pouvez-vous perdre ?', ['Non, jamais, car les trois se compensent', 'Oui, mais souvent moins', 'Non, sauf si une banque ferme'], 1, 'Le risque est plus petit. Il existe toujours.'),
+      q('Vous avez 5 actions de 5 banques. Votre argent est-il bien partagé ?', ['Oui, car il y a 5 actions différentes', 'Non, elles peuvent baisser ensemble', 'Oui, les banques sont toutes sûres'], 1, 'Des placements qui se ressemblent baissent souvent en même temps.'),
+      q('Que veut dire diversifier ?', ['Partager son argent entre plusieurs placements', 'Changer de placement chaque jour de bourse', 'Garder tout son argent dans un seul placement'], 0, 'L’idée est de ne pas dépendre d’un seul placement.'),
     ],
   },
 
@@ -384,7 +389,7 @@ export const LECONS: Lecon[] = [
     retenir: ['Les baisses sont très fortes et arrivent souvent.', 'Vous pouvez perdre tout votre argent.'],
     questions: [
       q('Qui garantit la valeur du bitcoin ?', ['La banque centrale', 'Personne', 'L’État'], 1, 'Son prix dépend seulement de ce que les acheteurs acceptent de payer.'),
-      q('Vous perdez vos codes d’accès. Que se passe-t-il ?', ['La banque vous en donne d’autres', 'Vous pouvez perdre tout votre argent'], 1, 'Personne ne peut retrouver vos codes à votre place.'),
+      q('Vous perdez vos codes d’accès. Que se passe-t-il ?', ['La banque vous donne de nouveaux codes', 'Vous pouvez tout perdre', 'L’État vous rembourse'], 1, 'Personne ne peut retrouver vos codes à votre place.'),
       q('Le bitcoin a beaucoup monté dans le passé. Va-t-il encore monter ?', ['Oui', 'Non', 'On ne sait pas'], 2, 'Le passé ne dit pas l’avenir.'),
     ],
   },
@@ -406,8 +411,8 @@ export const LECONS: Lecon[] = [
     retenir: ['Un placement en dollars a deux mouvements : son prix et la monnaie.', 'La monnaie peut ajouter un gain ou une perte.'],
     questions: [
       q('Le dollar baisse. Votre action en dollars ne bouge pas. En euros, vous avez…', ['moins', 'plus', 'pareil'], 0, 'Chaque dollar vaut moins d’euros.'),
-      q('Votre action monte en dollars. Pouvez-vous perdre en euros ?', ['Non, c’est impossible', 'Oui, si le dollar baisse beaucoup'], 1, 'La perte sur la monnaie peut être plus grande que le gain sur le prix.'),
-      q('Vous comptez en francs Pacifique. Le dollar change-t-il la valeur de votre placement ?', ['Oui, comme pour l’euro', 'Non'], 0, 'Le franc Pacifique suit l’euro. Il bouge donc de la même façon face au dollar.'),
+      q('Votre action monte en dollars. Pouvez-vous perdre en euros ?', ['Non, c’est impossible si l’action monte', 'Oui, si le dollar baisse beaucoup', 'Non, la banque bloque le prix'], 1, 'La perte sur la monnaie peut être plus grande que le gain sur le prix.'),
+      q('Vous comptez en francs Pacifique. Le dollar change-t-il la valeur de votre placement ?', ['Oui, comme pour l’euro', 'Non, car il ne bouge jamais', 'Non, seulement en euros'], 0, 'Le franc Pacifique suit l’euro. Il bouge donc de la même façon face au dollar.'),
     ],
   },
   {
@@ -440,9 +445,9 @@ export const LECONS: Lecon[] = [
     },
     retenir: ['Demandez toujours : avec ou sans dividendes ?', 'Comparez des graphiques faits de la même façon.'],
     questions: [
-      q('Un graphique ne compte pas les dividendes. Le vrai gain est…', ['plus petit', 'plus grand ou égal', 'impossible'], 1, 'Les dividendes s’ajoutent au prix.'),
-      q('Que veut dire réinvestir ?', ['Racheter des actions avec les dividendes', 'Vendre toutes ses actions'], 0, 'Les nouvelles actions peuvent aussi verser des dividendes.'),
-      q('Une entreprise verse-t-elle toujours un dividende ?', ['Oui, c’est obligatoire', 'Non, elle choisit'], 1, 'Elle peut le baisser ou l’arrêter.'),
+      q('Un graphique ne compte pas les dividendes. Le vrai gain est…', ['plus petit', 'plus grand ou égal', 'impossible à connaître'], 1, 'Les dividendes s’ajoutent au prix.'),
+      q('Que veut dire réinvestir ?', ['Racheter des actions avec les dividendes', 'Vendre ses actions pour dépenser l’argent', 'Placer de l’argent pour la première fois'], 0, 'Les nouvelles actions peuvent aussi verser des dividendes.'),
+      q('Une entreprise verse-t-elle toujours un dividende ?', ['Oui, la loi l’oblige chaque année', 'Non, elle choisit', 'Oui, si son prix monte'], 1, 'Elle peut le baisser ou l’arrêter.'),
     ],
   },
   {
@@ -471,9 +476,9 @@ export const LECONS: Lecon[] = [
     },
     retenir: ['Regardez les frais avant de choisir.', 'Vous payez les frais même quand le placement baisse.'],
     questions: [
-      q('Votre placement baisse cette année. Payez-vous des frais ?', ['Oui', 'Non'], 0, 'Les frais annuels sont retirés les bonnes et les mauvaises années.'),
-      q('Deux ETF copient la même liste. L’un a plus de frais. Lequel garde le plus de votre argent ?', ['Celui qui a plus de frais', 'Celui qui a moins de frais'], 1, 'La liste est la même. La différence vient surtout des frais.'),
-      q('Pourquoi de petits frais comptent-ils après 20 ans ?', ['Ils sont retirés chaque année', 'Ils sont payés une seule fois'], 0, 'L’argent retiré ne rapporte plus rien les années suivantes.'),
+      q('Votre placement baisse cette année. Payez-vous des frais ?', ['Oui', 'Non, jamais quand le prix baisse', 'Non, ils sont rendus'], 0, 'Les frais annuels sont retirés les bonnes et les mauvaises années.'),
+      q('Deux ETF copient la même liste. L’un a plus de frais. Lequel garde le plus de votre argent ?', ['Celui qui a plus de frais', 'Celui qui a moins de frais', 'Les deux en gardent autant'], 1, 'La liste est la même. La différence vient surtout des frais.'),
+      q('Pourquoi de petits frais comptent-ils après 20 ans ?', ['Ils sont retirés chaque année', 'Ils sont tous payés le dernier jour', 'Ils font monter le prix affiché'], 0, 'L’argent retiré ne rapporte plus rien les années suivantes.'),
     ],
   },
   {
@@ -514,9 +519,9 @@ export const LECONS: Lecon[] = [
     },
     retenir: ['En une fois : tout dépend plus du jour choisi.', 'Chaque mois : l’effet du jour choisi est plus petit.'],
     questions: [
-      q('Pourquoi placer un peu chaque mois ?', ['Pour être sûr de gagner', 'Pour ne pas dépendre d’un seul jour'], 1, 'Vous achetez à des prix différents. Le gain n’est jamais sûr.'),
-      q('Le prix monte sans arrêt. Quelle méthode gagne le plus ?', ['En une fois', 'Chaque mois'], 0, 'Tout votre argent profite de la hausse dès le premier jour.'),
-      q('Le prix baisse juste après votre premier achat. Quelle méthode perd le moins ?', ['En une fois', 'Chaque mois'], 1, 'Une petite partie seulement de votre argent était placée.'),
+      q('Pourquoi placer un peu chaque mois ?', ['Pour être certain de gagner à la fin', 'Pour ne pas dépendre d’un seul jour', 'Pour ne payer aucun frais'], 1, 'Vous achetez à des prix différents. Le gain n’est jamais sûr.'),
+      q('Le prix monte sans arrêt. Quelle méthode gagne le plus ?', ['En une fois', 'Chaque mois', 'Les deux donnent la même somme'], 0, 'Tout votre argent profite de la hausse dès le premier jour.'),
+      q('Le prix baisse juste après votre premier achat. Quelle méthode perd le moins ?', ['En une fois', 'Chaque mois', 'Les deux perdent autant'], 1, 'Une petite partie seulement de votre argent était placée.'),
     ],
   },
   {
@@ -536,10 +541,11 @@ export const LECONS: Lecon[] = [
     },
     retenir: ['Regardez les nombres à gauche avant de lire la ligne.', 'Une même hauteur veut dire : multiplié par le même nombre.'],
     questions: [
-      q('Sur une échelle logarithmique, passer de 10 à 100 prend la même hauteur que…', ['passer de 100 à 190', 'passer de 100 à 1 000'], 1, 'Dans les deux cas, la somme est multipliée par 10.'),
-      q('Pourquoi utiliser cette échelle ?', ['Pour mieux voir les anciennes baisses', 'Pour cacher les pertes', 'Pour prévoir les prix'], 0, 'Les petites sommes du début prennent plus de place.'),
-      q('Vous changez d’échelle. Votre gain change-t-il ?', ['Oui', 'Non'], 1, 'Seul le dessin change. Les sommes restent les mêmes.'),
+      q('Sur une échelle logarithmique, passer de 10 à 100 prend la même hauteur que…', ['passer de 100 à 190', 'passer de 100 à 1 000', 'passer de 1 000 à 1 090'], 1, 'Dans les deux cas, la somme est multipliée par 10.'),
+      q('Pourquoi utiliser cette échelle ?', ['Pour mieux voir les anciennes baisses', 'Pour cacher les pertes des mauvaises années', 'Pour prévoir les prix'], 0, 'Les petites sommes du début prennent plus de place.'),
+      q('Vous changez d’échelle. Votre gain change-t-il ?', ['Oui, il devient plus grand', 'Non', 'Oui, il devient plus petit'], 1, 'Seul le dessin change. Les sommes restent les mêmes.'),
     ],
   },
+  ...PRATIQUE,
 ];
 export const LECON = new Map(LECONS.map((l) => [l.id, l]));

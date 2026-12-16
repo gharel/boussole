@@ -29,10 +29,12 @@ interface PropsCadre {
   texte: (i: number) => string;
   bulle: (i: number) => ComponentChildren;
   dessin: (largeur: number, lu: number | null) => ComponentChildren;
+  /** Point lu au doigt, à la souris ou au clavier. */
+  onLu?: ((i: number) => void) | undefined;
 }
 
 /** Cadre commun des graphiques : lecture au doigt, à la souris et au clavier, avec une bulle. */
-export function Cadre({ titre, hauteur, points, rang, abscisse, texte, bulle, dessin }: PropsCadre) {
+export function Cadre({ titre, hauteur, points, rang, abscisse, texte, bulle, dessin, onLu }: PropsCadre) {
   const ref = useRef<HTMLDivElement>(null);
   const refBulle = useRef<HTMLDivElement>(null);
   const largeur = useLargeur(ref);
@@ -47,7 +49,11 @@ export function Cadre({ titre, hauteur, points, rang, abscisse, texte, bulle, de
     b.style.left = `${Math.max(0, Math.min(largeur - w, x + (x > largeur / 2 ? -w - 14 : 14)))}px`;
   });
 
-  const aller = (i: number) => setLu(Math.max(0, Math.min(points - 1, i)));
+  const aller = (i: number) => {
+    const j = Math.max(0, Math.min(points - 1, i));
+    setLu(j);
+    onLu?.(j);
+  };
   const pointer = (e: PointerEvent) => {
     const r = ref.current?.getBoundingClientRect();
     if (r) aller(rang(e.clientX - r.left, largeur));
@@ -109,6 +115,9 @@ export function Graduations({ valeurs, y, droite, format }: { valeurs: number[];
   );
 }
 
-export const Trait = ({ couleur, tirets = false }: { couleur: string; tirets?: boolean }) => (
-  <i class="trait" style={{ color: couleur, borderTopStyle: tirets ? 'dashed' : 'solid' }} />
+/** Échantillon d’une légende, avec les mêmes tirets que la courbe. */
+export const Trait = ({ couleur, tirets }: { couleur: string; tirets?: string | boolean | undefined }) => (
+  <svg class="trait" viewBox="0 0 24 4" aria-hidden="true">
+    <path d="M0 2H24" stroke={couleur} stroke-width="3" stroke-dasharray={tirets === true ? '6 4' : tirets || undefined} />
+  </svg>
 );

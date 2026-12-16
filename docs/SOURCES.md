@@ -41,3 +41,16 @@ Le CSV GitHub de Coin Metrics s’arrête en mai 2026 : utiliser l’API.
 | Inflation France (somme pour garder le même pouvoir d’achat) | 14 529 € | 1,89 % | |
 
 Les deux derniers dividendes américains manquants reprennent la dernière valeur connue.
+
+## Leçons « Se lancer » (pages lues le 16 décembre 2026)
+
+| Fait | Source |
+|---|---|
+| 3 à 6 mois de dépenses courantes, « repère souvent cité » | [Les clés de la banque](https://www.lesclesdelabanque.com/particulier/comment-mettre-argent-de-cote/) |
+| Actions : « au moins 10 ans » | [AMF, horizon de placement](https://www.amf-france.org/fr/espace-epargnants/savoir-bien-investir/cadrer-son-projet/fixer-son-horizon-de-placement) |
+| Frais d’entrée, de gestion, de sortie ; DIC, absent pour une action seule | [AMF, frais](https://www.amf-france.org/fr/espace-epargnants/les-frais-des-placements-financiers-0), [AMF, DIC](https://www.amf-france.org/fr/espace-epargnants/actualites-mises-en-garde/le-document-dinformations-cles-dic-est-desormais-generalise-tous-les-placements-collectifs) |
+| Autorisation à vérifier, liste noire incomplète, usurpations | [AMF, vérifications](https://www.amf-france.org/fr/espace-epargnants/proteger-son-epargne/faire-les-verifications) |
+| La DSF gère la plupart des impôts calédoniens | [DSF, missions](https://dsf.gouv.nc/la-dsf-propos/missions-et-services) |
+| Dividendes de sociétés calédoniennes : 20 % au total (IRVM 11,5 %, centimes et CCS) | [DSF, IRVM](https://dsf.gouv.nc/impots/limpot-sur-le-revenu-des-valeurs-mobilieres-irvm) |
+| Intérêts des dépôts : 8 % (IRCDC), avec exonérations non lues (article 555) | [DSF, IRCDC](https://dsf.gouv.nc/impots/impot-sur-le-revenu-des-creances-depots-et-cautionnements-ircdc) |
+| PEA : domicile fiscal en France ; Nouvelle-Calédonie non citée dans les pages lues | [Service Public, PEA](https://www.service-public.gouv.fr/particuliers/vosdroits/F2385) |

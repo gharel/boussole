@@ -9,7 +9,7 @@ export interface Comparaison {
   reel: boolean;
 }
 export type Route =
-  | { ecran: 'apprendre' | 'marches' | 'rejouer' | 'lexique' | 'reglages' | 'sources' }
+  | { ecran: 'apprendre' | 'marches' | 'rejouer' | 'aveugle' | 'lexique' | 'reglages' | 'sources' }
   | { ecran: 'lecon' | 'fiche'; id: string }
   | { ecran: 'comparer'; adresse: Comparaison | null };
 
@@ -21,7 +21,7 @@ export const ONGLETS = [
   { id: 'lexique', nom: 'Lexique', icone: 'lexique' },
 ] as const;
 
-export const ongletDe = (r: Route): string => ({ lecon: 'apprendre', fiche: 'marches', sources: 'reglages' })[r.ecran as string] ?? r.ecran;
+export const ongletDe = (r: Route): string => ({ lecon: 'apprendre', fiche: 'marches', sources: 'reglages', aveugle: 'rejouer' })[r.ecran as string] ?? r.ecran;
 
 export const ancreComparaison = (c: Comparaison): string => `#comparer/${c.cles.join('-')}/${c.periode}/${c.devise}/${c.vue}${c.reel ? '/reel' : ''}`;
 
@@ -39,6 +39,7 @@ export function lireAncre(hash: string): Route {
   switch (ecran) {
     case 'marches':
     case 'rejouer':
+    case 'aveugle':
     case 'lexique':
     case 'reglages':
     case 'sources':

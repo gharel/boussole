@@ -2,9 +2,11 @@ import type { ClePlacement } from '../domaine/types.ts';
 
 export interface Placement {
   nom: string;
+  /** Nom court des boutons de Comparer. */
+  court?: string;
   /** Ce que la série compte, et ce qu’elle ne compte pas. */
   serie: string;
-  famille: 'Actions' | 'Obligations' | 'Or' | 'Crypto' | 'Épargne' | 'Votre fichier';
+  famille: 'Actions' | 'Obligations' | 'Or' | 'Crypto' | 'Épargne';
   tirets?: string;
   lecon: string;
   /** Unité vendue, pour les placements qui ont un vrai prix. */
@@ -39,6 +41,7 @@ export const PLACEMENT: Record<ClePlacement, Placement> = {
   },
   ob: {
     nom: 'Obligation d’État France',
+    court: 'Obligation',
     serie: '10 ans, reconstituée à partir du taux',
     famille: 'Obligations',
     tirets: '10 4',
@@ -72,8 +75,9 @@ export const PLACEMENT: Record<ClePlacement, Placement> = {
     frais: 'Les plateformes prennent des frais à l’achat et à la vente.',
   },
   ep: {
-    nom: 'Épargne sans risque',
-    serie: 'Taux de dépôt de la BCE',
+    nom: 'Épargne au taux de la BCE',
+    court: 'Épargne',
+    serie: 'Taux de dépôt, un repère',
     famille: 'Épargne',
     tirets: '4 3',
     lecon: 'inflation',
@@ -82,19 +86,6 @@ export const PLACEMENT: Record<ClePlacement, Placement> = {
     risque: 'L’inflation peut dépasser les intérêts : on perd alors du pouvoir d’achat. Entre 2014 et 2022, ce taux était même négatif.',
     frais: 'Aucun frais compté.',
   },
-  // Le nom est remplacé par celui du fichier (src/app/etat.ts).
-  me: {
-    nom: 'Mon fichier',
-    serie: 'Cours importés par vous, non vérifiés',
-    famille: 'Votre fichier',
-    tirets: '12 3 3 3',
-    lecon: 'etf',
-    unite: '1 part',
-    quoi: 'Les prix viennent de votre fichier. Boussole ne les a pas vérifiés.',
-    gain: 'De la hausse du prix. Les dividendes comptent seulement si votre fichier les contient.',
-    risque: 'Cela dépend du placement. Regardez sa pire baisse.',
-    frais: 'Les frais comptent seulement si votre fichier les a déjà retirés.',
-  },
 };
-export const FAMILLES = ['Actions', 'Obligations', 'Or', 'Crypto', 'Épargne', 'Votre fichier'] as const;
+export const FAMILLES = ['Actions', 'Obligations', 'Or', 'Crypto', 'Épargne'] as const;
 export const couleur = (k: ClePlacement): string => `var(--${k})`;

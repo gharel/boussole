@@ -14,7 +14,7 @@ test('première ouverture, leçon faite, progression gardée', async ({ page }) 
   await expect(page.getByText('Bravo, la leçon est faite.')).toBeVisible();
   await page.reload();
   await page.goto('./#apprendre');
-  await expect(page.getByText('1 sur 6 faite')).toBeVisible();
+  await expect(page.getByText('1 sur 6 faites')).toBeVisible();
   await expect(page.getByText('Bienvenue dans Boussole')).toHaveCount(0);
 });
 
@@ -34,11 +34,15 @@ test('leçon des chandeliers : cinq étapes, puis lecture au clavier', async ({ 
 
 test('fiche : trois devises, chandeliers, inflation absente en dollars', async ({ page }) => {
   await ouvrir(page, '#fiche/btc');
-  for (const t of ['En dollars', 'En euros', 'En francs Pacifique']) await expect(page.getByText(t)).toBeVisible();
+  await expect(page.getByText(/soit .*\$ ou .*XPF/).first()).toBeVisible();
+  await expect(page.getByText(/Prix du \d/)).toBeVisible();
+  await expect(page.getByRole('button', { name: '10 ans' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Depuis 2010' }).click();
+  await expect(page.getByText(/quelques centimes/)).toBeVisible();
   await page.getByRole('button', { name: 'Chandeliers' }).click();
   await page.getByRole('button', { name: '1 an', exact: true }).click();
   await expect(page.getByText(/par semaine\. Calculée avec les prix de chaque jour/)).toBeVisible();
-  await page.getByText('Inflation et échelle').click();
+  await page.getByText(/^Affichage/).click();
   await page.getByRole('button', { name: 'Après inflation' }).click();
   await expect(page.getByText(/tous les 3\smois\. Calculée avec les prix moyens/)).toBeVisible();
   await page.getByRole('button', { name: 'Dollar' }).click();
@@ -50,8 +54,13 @@ test('comparer : 2 à 4 placements, adresse partagée, retour à l’écran pré
   await ouvrir(page, '#marches');
   await page.getByRole('link', { name: 'Comparer' }).click();
   await page.getByRole('button', { name: 'Bitcoin' }).click();
+  await expect(page.getByText(/La période passe à 10\sans/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Épargne au taux de la BCE' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Mieux voir toutes les courbes' }).click();
+  await expect(page.getByRole('button', { name: 'Revenir à l’échelle normale' })).toBeVisible();
+  await page.getByRole('button', { name: '20 ans' }).click();
   await expect(page.getByText(/Le départ est avancé/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Épargne sans risque' })).toBeDisabled();
+  await page.getByText(/^Affichage/).click();
   await page.getByRole('button', { name: 'Baisses' }).click();
   await page.getByRole('button', { name: 'XPF' }).click();
   await expect(page).toHaveURL(/#comparer\/us-ob-or-btc\/20\/xpf\/baisses$/);
@@ -85,7 +94,7 @@ test('hors ligne : l’appli et les derniers cours restent là', async ({ page, 
   await expect.poll(() => page.evaluate(async () => (await (await caches.open('boussole-cours')).keys()).length)).toBe(2);
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByText(/Dernier cours/)).toBeVisible();
+  await expect(page.getByText(/Dernier mois/)).toBeVisible();
   await aller(page, '#lecon/or');
   await expect(page.locator('h1')).toHaveText('L’or');
 });
@@ -104,7 +113,7 @@ test('rejouer : total à 100 %, devise, enregistrement, réouverture', async ({ 
   await ouvrir(page, '#rejouer');
   await expect(page.getByText('Valeur finale').first()).toBeVisible();
   await page.getByLabel('Or', { exact: true }).fill('20');
-  await expect(page.getByText(/Total\s: 110\s%/)).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: /Total\s: 110\s%/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Pas encore de résultat' })).toBeVisible();
   await page.getByLabel('Or', { exact: true }).fill('10');
   await page.getByRole('button', { name: 'XPF' }).click();
@@ -121,8 +130,9 @@ test('rejouer : total à 100 %, devise, enregistrement, réouverture', async ({ 
 });
 
 test('à l’aveugle : aucun indice avant la fin, puis la période', async ({ page }) => {
-  await ouvrir(page, '#rejouer');
-  const bloc = page.locator('section', { has: page.getByRole('heading', { name: 'À l’aveugle' }) });
+  await ouvrir(page, '#apprendre');
+  await page.getByRole('link', { name: /Jouer à l’aveugle/ }).click();
+  const bloc = page.locator('main');
   await page.getByRole('button', { name: 'Lancer une période' }).click();
   await bloc.getByRole('slider').focus();
   for (let i = 0; i < 16; i++) {
@@ -136,23 +146,36 @@ test('à l’aveugle : aucun indice avant la fin, puis la période', async ({ pa
   await expect(bloc.getByText(/Sans rien faire/)).toBeVisible();
 });
 
-test('fichier de cours : ajout, fiche, comparaison, retrait', async ({ page }) => {
-  await ouvrir(page, '#reglages');
-  const choisir = (texte: string) => page.locator('#fichier-cours').setInputFiles({ name: 'Mon fonds.csv', mimeType: 'text/csv', buffer: Buffer.from(texte) });
-  await choisir('rien à lire');
-  await expect(page.getByText(/ne trouve pas de dates/)).toBeVisible();
-  await choisir('Date;Ouverture;Clôture\n' + Array.from({ length: 60 }, (_, i) => `15/${String((i % 12) + 1).padStart(2, '0')}/${2018 + Math.floor(i / 12)};1;${100 + i},5`).join('\n'));
-  await expect(page.getByText(/60\smois, de janvier 2018 à décembre 2022/)).toBeVisible();
-  await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
-  await page.getByRole('link', { name: 'Voir sa fiche' }).click();
-  await expect(page.locator('h1')).toHaveText('Mon fonds');
+test('leçon : devinette, mot expliqué, mois à trouver, essai', async ({ page }) => {
+  await ouvrir(page, '#lecon/risque');
+  await page.getByRole('button', { name: /^20\s€/ }).or(page.locator('.rep .puce').first()).first().click();
+  await expect(page.getByText(/Bien vu|Surprise/)).toBeVisible();
+  await page.locator('.mot').first().click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('.mot').first()).toBeFocused();
+  const g = page.getByRole('slider', { name: /Les baisses des actions/ });
+  await g.focus();
+  await page.keyboard.press('Home');
+  await page.getByRole('button', { name: /^Valider/ }).click();
+  await expect(page.getByText(/plus tard/)).toBeVisible();
+  await g.focus();
+  await page.keyboard.press('Home');
+  for (let i = 0; i < 28; i++) await page.keyboard.press('ArrowRight');
+  await page.getByRole('button', { name: /^Valider/ }).click();
+  await expect(page.getByText(/C’était mars 2009/)).toBeVisible();
+  await page.getByRole('link', { name: 'Essayer' }).click();
+  await expect(page.locator('h1')).toHaveText('Comparer');
+});
+
+test('rejouer : virgule acceptée, saisie illisible signalée', async ({ page }) => {
+  await ouvrir(page, '#rejouer');
+  const frais = page.getByLabel(/Frais par an/);
+  await expect(frais).toHaveValue('0,3');
+  await frais.fill('abc');
+  await expect(page.getByText(/Écrivez un nombre/)).toBeVisible();
+  await frais.fill('2,5');
   await page.reload();
-  await expect(page.locator('h1')).toHaveText('Mon fonds');
-  await aller(page, '#comparer/us-me/5/eur/valeur');
-  await expect(page.getByRole('rowheader', { name: 'Mon fonds' }).first()).toBeVisible();
-  await aller(page, '#reglages');
-  await page.getByRole('button', { name: 'Retirer' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Retirer' }).click();
-  await aller(page, '#marches');
-  await expect(page.getByText('Mon fonds')).toHaveCount(0);
+  await expect(frais).toHaveValue('2,5');
 });

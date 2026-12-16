@@ -25,9 +25,9 @@ export interface Partie {
 }
 export type Decision = 'garder' | 'renforcer' | 'vendre' | 'racheter';
 
-/** L’épargne sans risque est exclue : sa ligne plate se reconnaît. Le fichier personnel aussi. */
+/** L’épargne est exclue : sa ligne plate se reconnaît. */
 export function tirer(c: Cours, alea: () => number = Math.random): Partie {
-  const choix = c.placements.filter((k) => k !== 'ep' && k !== 'me');
+  const choix = c.placements.filter((k) => k !== 'ep');
   const cle = choix[Math.floor(alea() * choix.length)] ?? 'us';
   const debut = c.premier(cle);
   const x0 = debut + Math.floor(alea() * (c.dernier(cle) - debut - DUREE + 1));

@@ -49,12 +49,22 @@ export function baisses(v: readonly number[]): number[] {
   return v.map((x) => x / (sommet = Math.max(sommet, x)) - 1);
 }
 
-/** Gain par an d’un placement gardé `mois` mois, pour tous les départs : pire, médian, meilleur. */
-export function departs(v: readonly number[], mois = 60): { pire: number; median: number; meilleur: number } | null {
+export interface Departs {
+  nombre: number;
+  /** Départs qui finissent sous la somme placée. */
+  perdants: number;
+  /** Gain total, et non par an. */
+  pire: number;
+  median: number;
+  meilleur: number;
+}
+
+/** Résultat d’un placement gardé `mois` mois, pour tous les départs possibles. */
+export function departs(v: readonly number[], mois = 60): Departs | null {
   const r = v
     .slice(0, -mois)
-    .map((x, i) => ((v[i + mois] ?? 0) / x) ** (12 / mois) - 1)
+    .map((x, i) => (v[i + mois] ?? 0) / x - 1)
     .sort((p, q) => p - q);
   const [pire, median, meilleur] = [r[0], r[r.length >> 1], r.at(-1)];
-  return pire === undefined || median === undefined || meilleur === undefined ? null : { pire, median, meilleur };
+  return pire === undefined || median === undefined || meilleur === undefined ? null : { nombre: r.length, perdants: r.filter((x) => x < 0).length, pire, median, meilleur };
 }

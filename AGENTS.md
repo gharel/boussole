@@ -6,7 +6,7 @@ Les demandes explicites de l’utilisateur priment sur ce document.
 
 ## État
 
-16 décembre 2026 : plan, specs et maquette validés ; lots 1, 2 et 3 codés (0.2.0, specs 001 à 007), dépôt public `gharel/boussole`, publié sur gharel.github.io/boussole.
+16 décembre 2026 : plan, specs et maquette validés ; 0.3.0 codée (specs 001 à 006 et 008 ; 007 retirée), dépôt public `gharel/boussole`, publié sur gharel.github.io/boussole.
 
 ## Le produit
 
@@ -20,9 +20,11 @@ Application web installable, en français, gratuite, sans compte : leçons court
 - **Devises** : dollar, euro et XPF pour chaque placement. Parité fixe : 1 000 XPF = 8,38 €. Un indice n’a pas de prix : montrer ce que valent 100 € placés. Inflation française seulement en euros et en XPF.
 - **Comparaisons** : même devise, même départ, dividendes traités de la même façon.
 - **Licences** : pas de Yahoo Finance, Stooq, Nasdaq ni Nikkei. La série OCDE (Actions France) est `retenue: true` dans `outils/cours/collecter.ts` : ni téléchargée, ni publiée, masquée par l’appli. Ne lever cette retenue qu’après lecture de la licence. Coin Metrics est en CC BY-NC : ni publicité ni vente. La licence du code ne couvre pas les données.
-- **Design** : `perso/design.md`, socle copié sans modification, Inter, marque moutarde (teinte 92). Une couleur fixe par placement, toujours avec son nom ; gain et perte avec un signe.
+- **Design** : `perso/design.md`, socle copié sans modification, Inter, marque moutarde (teinte 92). Une couleur fixe par placement, toujours avec son nom ; gain et perte avec un signe. Toute nouvelle couleur de placement : contraste d’au moins 3 et écart vérifié pour les daltoniens.
 - **Icône** : `docs/identite/boussole.svg` (3b, « Nord et sud »), une seule source.
 - **Textes** : vouvoiement, phrases courtes, typographie française, espaces insécables avant `: ; ! ? %` et `€`, ni emoji ni tiret cadratin.
+- **Bitcoin** : jamais « 20 ans » par défaut, son départ à quelques centimes trompe (spec 008).
+- **Leçons pratiques** (« Se lancer ») : une règle de droit ou d’impôt a une source officielle lue et une date ; sinon, l’écrire comme une question à poser.
 - **Leçons** : règles FALC de la spec 004. Ne jamais écrire « certifié FALC » sans relecture par des personnes concernées.
 - **Graphiques** : courbe pour suivre, chandeliers (bougies) pour le début, la fin, le plus haut et le plus bas. Pas de graphique empilé (refusé). Une bougie calculée sur des moyennes mensuelles le dit ; ne jamais inventer un plus haut ou un plus bas. Chaque graphique a son « Comment lire ce graphique ».
 - **Données personnelles** : sur l’appareil seulement ; aucun service tiers appelé depuis l’appareil.
@@ -34,7 +36,8 @@ Application web installable, en français, gratuite, sans compte : leçons court
 - Preact, signaux, TypeScript strict, Vite. Pas de base locale : `localStorage` (`boussole:etat`, `src/domaine/sauvegarde.ts`).
 - `src/domaine/` : calculs purs, testés. `src/graphiques/` : SVG écrit ici. `src/donnees/` : textes et leçons. `src/ecrans/` : écrans.
 - `npm run cours` écrit `donnees-sources/*.csv` (copie contrôlée de chaque source), puis `public/donnees/*.json`. Une source en panne garde sa dernière copie. Le flux `pages.yml` le fait chaque jour.
-- Le fichier importé (spec 007) est le placement `me` : sa série s’ajoute aux cours sur l’appareil (`src/domaine/fichier.ts`), jamais dans le dépôt.
+- `src/donnees/activites.ts` : devinette, défi et essai de chaque leçon. Une leçon ajoutée sans activité fait échouer les tests.
+- Pas d’import de fichier de cours : fait puis retiré à la demande de l’utilisateur (spec 007).
 - Les cours sont hors du précache : `src/app/etat.ts` les garde et les rafraîchit sans demander de mise à jour.
 - `tests/figes/` : sources figées au 16 décembre 2026 pour les chiffres de contrôle. Ne pas les rafraîchir.
 - Avant de pousser : `npm run check` et `npm run test:e2e`. Un push sur `main` publie.

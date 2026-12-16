@@ -127,7 +127,8 @@ describe('mesures', () => {
   });
   it('baisses et départs glissants', () => {
     expect(baisses([1, 2, 1])).toEqual([0, 0, -0.5]);
-    expect(departs([1, 1, 2, 4], 1)).toEqual({ pire: 0, median: 4095, meilleur: 4095 });
+    expect(departs([1, 1, 2, 4], 1)).toEqual({ nombre: 3, perdants: 0, pire: 0, median: 1, meilleur: 1 });
+    expect(departs([4, 2, 4], 1)).toMatchObject({ nombre: 2, perdants: 1, pire: -0.5 });
     expect(departs([1, 2], 60)).toBeNull();
   });
 });

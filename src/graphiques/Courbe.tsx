@@ -25,11 +25,12 @@ interface Props {
   format?: (v: number) => string;
   formatAxe?: (v: number) => string;
   reperes?: { rang: number; numero: number }[];
+  onLu?: (i: number) => void;
 }
 
 const etroit = () => matchMedia('(max-width: 499px)').matches;
 
-export function Courbe({ titre, lignes, dates, enMois = false, hauteur, log = false, baisses = false, format = (v) => somme(v), formatAxe = (v) => sommeAxe(v), reperes = [] }: Props) {
+export function Courbe({ titre, lignes, dates, enMois = false, hauteur, log = false, baisses = false, format = (v) => somme(v), formatAxe = (v) => sommeAxe(v), reperes = [], onLu }: Props) {
   const [petit] = useState(etroit);
   const H = hauteur ?? (petit ? 240 : 320);
   const n = lignes[0]?.valeurs.length ?? 0;
@@ -77,6 +78,7 @@ export function Courbe({ titre, lignes, dates, enMois = false, hauteur, log = fa
       titre={titre}
       hauteur={H}
       points={n}
+      onLu={onLu}
       rang={(x, W) => Math.round(((x - MARGES.gauche) / (W - MARGES.gauche - droite(W))) * (n - 1))}
       abscisse={X}
       texte={(i) => `${quand(i)}, ${lignes.map((l) => `${lignes.length > 1 ? `${l.nom} ` : ''}${format(l.valeurs[i] ?? 0)}`).join(', ')}`}
@@ -85,7 +87,7 @@ export function Courbe({ titre, lignes, dates, enMois = false, hauteur, log = fa
           <span class="att">{quand(i)}</span>
           {lignes.map((l) => (
             <div key={l.nom}>
-              <Trait couleur={l.couleur} tirets={l.tirets !== undefined} />
+              <Trait couleur={l.couleur} tirets={l.tirets} />
               <b class="num">{format(l.valeurs[i] ?? 0)}</b>
               {lignes.length > 1 && <span class="att">{l.nom}</span>}
             </div>
@@ -128,16 +130,5 @@ export function Courbe({ titre, lignes, dates, enMois = false, hauteur, log = fa
         </>
       )}
     />
-  );
-}
-
-/** Petite courbe d’une liste, décorative : les chiffres sont écrits à côté. */
-export function MiniCourbe({ valeurs, couleur }: { valeurs: readonly number[]; couleur: string }) {
-  const [mini, maxi] = [Math.min(...valeurs), Math.max(...valeurs)];
-  const d = valeurs.map((v, i) => `${i ? 'L' : 'M'}${((i * 72) / Math.max(1, valeurs.length - 1)).toFixed(1)} ${(30 - (28 * (v - mini)) / (maxi - mini || 1)).toFixed(1)}`).join('');
-  return (
-    <svg class="mini" viewBox="0 0 72 32" aria-hidden="true">
-      <path d={d} fill="none" stroke={couleur} stroke-width="1.75" />
-    </svg>
   );
 }

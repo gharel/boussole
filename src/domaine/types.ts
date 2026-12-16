@@ -1,5 +1,5 @@
-/** Placements montrés à l’écran ; « me » est le fichier de cours importé. L’ordre fixe celui des listes et des légendes. */
-export const PLACEMENTS = ['us', 'fr', 'ob', 'or', 'btc', 'ep', 'me'] as const;
+/** Placements montrés à l’écran. L’ordre fixe celui des listes et des légendes. */
+export const PLACEMENTS = ['us', 'fr', 'ob', 'or', 'btc', 'ep'] as const;
 export type ClePlacement = (typeof PLACEMENTS)[number];
 
 /** Placements, plus : usp (États-Unis sans dividendes), prix (inflation France), fx (dollars pour 1 €). */
@@ -10,7 +10,7 @@ export type Valeurs = readonly (number | null)[];
 export interface CoursMensuels {
   /** Premier mois, AAAA-MM. */
   debut: string;
-  series: Record<Exclude<CleSerie, 'me'>, (number | null)[]> & { me?: (number | null)[] };
+  series: Record<CleSerie, (number | null)[]>;
 }
 
 /** public/donnees/bitcoin-jours.json : un cours par jour depuis `debut`. */

@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 0.3.0 (16 décembre 2026)
+
+- Chiffres : dernier prix quotidien du bitcoin, 10 ans par défaut au lieu d’un départ à quelques centimes, barres à la même échelle dans Marchés, « Épargne au taux de la BCE ».
+- Fiches, Comparer et Rejouer : une phrase de bilan, puis le graphique, puis les réglages.
+- « Et si je le garde 1, 5 ou 10 ans ? » sur chaque fiche.
+- Leçons : devinettes, mois à trouver sur la courbe, mots expliqués d’un toucher, « À vous d’essayer ».
+- Niveau « Se lancer » : 6 leçons pratiques avec leurs sources, dont une sur la Nouvelle-Calédonie.
+- À l’aveugle a son propre écran. Couleurs des courbes plus lisibles.
+- Retiré : l’import d’un fichier de cours (spec 008).
+
 ## 0.2.0 (16 décembre 2026)
 
 - **Rejouer** : somme de départ, versements, frais et répartition, rejoués dans le passé ; en une fois ou chaque mois ; scénarios enregistrés (spec 005).

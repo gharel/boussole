@@ -39,7 +39,7 @@ Cinq onglets : **Apprendre** (leçons), **Marchés** (courbes et fiches), **Comp
 |---|---|---|
 | 1 | Données, Marchés, Comparer (courbes et baisses), chandeliers, dollar, euro et XPF, 12 leçons, Lexique, PWA | 001, 002, 003, 004 (débutant et intermédiaire), 006 |
 | 2 | Rejouer, « À l’aveugle », 6 leçons | 005, 004 (avancé) |
-| 3 | Import d’un fichier de cours | 007 |
+| 3 | Import d’un fichier de cours (retiré), puis clarté et leçons pratiques | 007, 008 |
 
 ## 6. Technique
 
