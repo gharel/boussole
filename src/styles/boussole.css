@@ -227,6 +227,9 @@ dialog.dialogue::backdrop{background:rgb(0 0 0 / .45)}
   .jour .liste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .jour .liste li:nth-child(2){border-top:0}
   .jour .liste li:nth-child(even){border-left:1px solid var(--border)}
+  /* Nombre impair : la dernière case est seule, on trace le bord de la case vide (au-dessus et à gauche). */
+  .jour .liste li:nth-child(even):nth-last-child(2){box-shadow:0 1px 0 var(--border)}
+  .jour .liste li:nth-child(odd):last-child{box-shadow:1px 0 0 var(--border)}
 }
 
 /* Pire et meilleur moment : la date dans une infobulle */

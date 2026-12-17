@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.11.1 (17 décembre 2026)
+
+- Cours du jour sur grand écran : la case vide d’une dernière ligne incomplète a de nouveau ses bordures.
+
 ## 0.11.0 (17 décembre 2026)
 
 - Somme à placer : indiquez ce que vous possédez déjà, Boussole dit où ajouter la somme pour retrouver le partage, sans rien vendre (spec 016).
