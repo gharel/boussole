@@ -11,6 +11,7 @@ import { Reglages, Sources } from '../ecrans/Reglages';
 import { BoutonInstaller, BoutonTheme, LienPerso } from './boutons';
 import { chargerCours, cours, echec, route } from './etat';
 import { Icone, SpriteIcones } from './icones';
+import { DeviseEntete } from './DeviseEntete';
 import { BandeauMaj } from './MiseAJour';
 import { ONGLETS, ongletDe, type Route } from './routage';
 
@@ -108,8 +109,9 @@ export function Coque() {
       <header class="haut">
         <a class="ui-appbar__brand" href="#apprendre">
           <img class="ui-appbar__icon" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" />
-          Boussole
+          <span class="nom-appli">Boussole</span>
         </a>
+        <DeviseEntete />
         <div class="ui-appbar__actions">
           <BoutonInstaller />
           <a class="ui-btn ui-btn--ghost ui-btn--icon" href="#reglages" aria-label="Réglages" title="Réglages" aria-current={ongletDe(r) === 'reglages' ? 'page' : undefined}>

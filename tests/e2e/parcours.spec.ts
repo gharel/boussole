@@ -56,7 +56,7 @@ test('fiche : trois devises, chandeliers, inflation absente en dollars', async (
   await page.getByText(/^Affichage/).click();
   await page.getByRole('button', { name: 'Après inflation' }).click();
   await expect(page.getByText(/tous les 3\smois\. Calculée avec les prix moyens/)).toBeVisible();
-  await page.getByRole('button', { name: 'Dollar' }).click();
+  await page.getByRole('main').getByRole('button', { name: 'Dollar' }).click();
   await expect(page.getByRole('button', { name: 'Après inflation' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: /en dollars/ })).toBeVisible();
 });
@@ -139,7 +139,7 @@ test('lexique et réglages : recherche, export, import, effacement', async ({ pa
   const [fichier] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Exporter' }).click()]);
   await page.getByRole('button', { name: 'Tout effacer' }).click();
   await page.getByRole('button', { name: 'Effacer', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Euro' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('main').getByRole('button', { name: 'Euro' })).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#fichier-import').setInputFiles(await fichier.path());
   await page.getByRole('button', { name: 'Remplacer' }).click();
   await expect(page.getByRole('button', { name: 'XPF' })).toHaveAttribute('aria-pressed', 'true');
@@ -358,6 +358,26 @@ test('placements déjà là : où ajouter la somme, sans vendre', async ({ page 
   await expect(page.getByText(/vous\sretrouvez\sle\spartage\sprévu/)).toBeVisible();
   await page.setViewportSize({ width: 320, height: 640 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  expect(await violationsAxe(page)).toEqual([]);
+});
+
+test('devise dans l’en-tête : partout, gardée, suivie par Comparer', async ({ page }) => {
+  await ouvrir(page, '#conseils');
+  const devise = page.locator('header').getByRole('group', { name: 'Devise' });
+  await expect(devise.getByRole('button')).toHaveCount(3);
+  await devise.getByRole('button', { name: 'Franc Pacifique' }).click();
+  await expect(page.getByLabel(/Somme à placer \(XPF\)/)).toBeVisible();
+  await aller(page, '#comparer/us-or/20/eur/valeur');
+  await devise.getByRole('button', { name: 'Dollar' }).click();
+  await expect(page).toHaveURL(/\/usd\//);
+  await expect(devise.getByRole('button', { name: 'Dollar' })).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await aller(page, '#reglages');
+  await expect(page.getByRole('main').getByRole('group', { name: 'Devise' }).getByRole('button', { name: 'Dollar' })).toHaveAttribute('aria-pressed', 'true');
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expect(devise).toBeHidden();
+  await page.locator('header').getByRole('combobox', { name: 'Devise' }).selectOption('eur');
+  await expect(page.getByRole('main').getByRole('group', { name: 'Devise' }).getByRole('button', { name: 'Euro' })).toHaveAttribute('aria-pressed', 'true');
   expect(await violationsAxe(page)).toEqual([]);
 });
 

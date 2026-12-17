@@ -20,3 +20,4 @@ Une fonctionnalité = un fichier, validé avant le code.
 | [014](014-lecons-en-pages-et-quiz-de-profil.md) | Leçons en pages et quiz de profil | 9 | codée |
 | [015](015-somme-a-placer.md) | Somme à placer et montants par placement | 10 | codée |
 | [016](016-placements-deja-la.md) | Placements déjà possédés | 10 | codée |
+| [017](017-devise-dans-l-en-tete.md) | Devise dans l’en-tête | 10 | codée |

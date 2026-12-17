@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.12.0 (17 décembre 2026)
+
+- La devise se change depuis l’en-tête de chaque écran : dollar, euro et XPF côte à côte, une liste sur un écran très étroit (spec 017).
+
 ## 0.11.1 (17 décembre 2026)
 
 - Cours du jour sur grand écran : la case vide d’une dernière ligne incomplète a de nouveau ses bordures.

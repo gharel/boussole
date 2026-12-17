@@ -6,7 +6,7 @@ Les demandes explicites de l’utilisateur priment sur ce document.
 
 ## État
 
-17 décembre 2026 : plan, specs et maquette validés ; 0.11.0 codée (specs 001 à 006, 008, 009, 010 à 016 ; 007 retirée), dépôt public `gharel/boussole`, publié sur gharel.github.io/boussole.
+17 décembre 2026 : plan, specs et maquette validés ; 0.12.0 codée (specs 001 à 006, 008, 009, 010 à 017 ; 007 retirée), dépôt public `gharel/boussole`, publié sur gharel.github.io/boussole.
 
 ## Le produit
 
@@ -24,7 +24,7 @@ Application web installable, en français, gratuite, sans compte : leçons court
 - **Offres comparées** : `src/donnees/offres.ts`. Chaque case porte son origine (site officiel, autre site, non trouvé). Revolut refuse la lecture automatique et le site de Deblock ne livre aucun tarif : ne pas les marquer « officiel » sans lecture réelle. À relire tous les trois mois, avec la date `LU` (l’appli prévient au-delà) et `docs/SOURCES.md`.
 - **Le risque à côté du gain** : un rendement s’affiche toujours avec la pire baisse.
 - **Chiffres** : chaque série a une source, une licence et une date. « Reconstitué », « sans dividendes » et « théorique » restent visibles. Aucun chiffre inventé, y compris dans les leçons.
-- **Devises** : dollar, euro et XPF pour chaque placement. Parité fixe : 1 000 XPF = 8,38 €. Un indice n’a pas de prix : montrer ce que valent 100 € placés. Inflation française seulement en euros et en XPF.
+- **Devises** : dollar, euro et XPF pour chaque placement. Parité fixe : 1 000 XPF = 8,38 €. La devise se choisit dans l’en-tête de chaque écran (`src/app/DeviseEntete.tsx`, spec 017). Un indice n’a pas de prix : montrer ce que valent 100 € placés. Inflation française seulement en euros et en XPF.
 - **Comparaisons** : même devise, même départ, dividendes traités de la même façon.
 - **Licences** : pas de Yahoo Finance, Stooq, Nasdaq ni Nikkei. La série OCDE (Actions France) est `retenue: true` dans `outils/cours/collecter.ts` : ni téléchargée, ni publiée, masquée par l’appli. Ne lever cette retenue qu’après lecture de la licence. Coin Metrics est en CC BY-NC : ni publicité ni vente. La licence du code ne couvre pas les données.
 - **Design** : `perso/design.md`, socle copié sans modification, Inter, marque moutarde (teinte 92). Une couleur fixe par placement, toujours avec son nom ; gain en vert et perte en rouge, toujours avec un signe ou un mot (`src/app/Sens.tsx`, spec 011). Toute nouvelle couleur de placement : contraste d’au moins 3 et écart vérifié pour les daltoniens.

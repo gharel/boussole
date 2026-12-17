@@ -165,14 +165,14 @@ dialog.dialogue::backdrop{background:rgb(0 0 0 / .45)}
 .etapes-installation li{display:flex;align-items:flex-start;gap:12px;font-size:14px}
 .etapes-installation .icone{width:34px;height:34px;padding:8px;border-radius:8px;background:var(--primary-soft);color:var(--primary)}
 
-/* En-tête étroit : « Installer » garde son icône ; sous 360 px, le thème se change dans les Réglages */
+/* En-tête étroit : « Installer » garde son icône ; sous 400 px, le thème se change dans les Réglages (place pour la devise) */
 .haut .ui-appbar__actions{margin-left:auto}
 @media(max-width:479px){
   .texte-installer{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .bouton-installer{width:var(--control-h);padding:0}
   .haut{gap:6px;padding:0 12px}
 }
-@media(max-width:359px){.bouton-theme{display:none}}
+@media(max-width:399px){.bouton-theme{display:none}}
 
 /* Rejouer */
 .duo{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
@@ -349,3 +349,10 @@ th .avec-icone .icone{width:16px;height:16px}
 .reponses{display:grid;gap:8px}
 button.choix{width:100%;text-align:left;background:var(--background);color:inherit;font:400 16px var(--font-sans)}
 button.choix:hover{border-color:var(--primary)}
+
+/* Devise dans l’en-tête (spec 017) : trois boutons côte à côte, une liste sous 340 px */
+.devise-entete{flex:none}
+.devise-entete .ui-tabs__trigger{flex:none;min-width:40px;padding:4px 8px}
+.devise-liste{display:none;width:auto;flex:none}
+@media(max-width:479px){.nom-appli{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:339px){.devise-entete{display:none}.devise-liste{display:block}}
