@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { Apprendre, Lexique } from '../ecrans/Apprendre';
 import { Aveugle } from '../ecrans/Aveugle';
 import { Comparer } from '../ecrans/Comparer';
@@ -59,9 +59,23 @@ function Attente() {
   );
 }
 
-/** Position de défilement de chaque entrée de l’historique, retrouvée au retour arrière. */
-const positions = new Map<number, number>();
+/** Position de défilement de chaque écran, par ancre : la liste retrouve sa position au retour d’une de ses fiches. */
+const positions = new Map<string, number>();
 let indice = 0;
+let ancre = '';
+let ecranQuitte = '';
+/** Écran de liste auquel appartient chaque fiche. */
+const LISTE_DE: Record<string, string> = { lecon: 'apprendre', fiche: 'marches' };
+
+function ancreActuelle(): string {
+  return location.hash || '#';
+}
+
+function noterDefilement() {
+  // Entre le changement d’ancre et l’effet qui le prend en compte, le défilement (page raccourcie, inertie)
+  // appartient déjà au nouvel écran : ne jamais l’inscrire sous l’ancre de l’écran quitté.
+  if (ancre && ancreActuelle() === ancre) positions.set(ancre, Math.round(scrollY));
+}
 
 export function Coque() {
   const r = route.value;
@@ -69,13 +83,18 @@ export function Coque() {
   const premier = useRef(true);
 
   useEffect(() => {
-    const noter = () => positions.set(indice, scrollY);
-    addEventListener('scroll', noter, { passive: true });
-    return () => removeEventListener('scroll', noter);
+    // Boussole remet elle-même la position : le navigateur ne la restaure pas de son côté.
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    addEventListener('scroll', noterDefilement, { passive: true });
+    return () => removeEventListener('scroll', noterDefilement);
   }, []);
 
-  // Après un changement d’écran : haut de page (ou position gardée) et focus sur le titre.
-  useEffect(() => {
+  // Après un changement d’écran, avant l’affichage : haut de page, ou position gardée au retour sur une liste
+  // (retour arrière ou lien depuis l’une de ses fiches), et focus sur le titre.
+  useLayoutEffect(() => {
+    const quitte = ecranQuitte;
+    ancre = ancreActuelle();
+    ecranQuitte = r.ecran;
     const h1 = document.querySelector<HTMLElement>('main h1');
     document.title = r.ecran === 'apprendre' ? 'Boussole' : `${h1?.textContent ?? ''}\u00a0· Boussole`;
     const connu = (history.state as { indice?: number } | null)?.indice;
@@ -89,7 +108,15 @@ export function Coque() {
       return;
     }
     h1?.focus({ preventScroll: true });
-    scrollTo(0, retour ? (positions.get(indice) ?? 0) : 0);
+    const versListe = LISTE_DE[quitte] === r.ecran;
+    const garde = retour || versListe ? positions.get(ancre) : undefined;
+    scrollTo(0, garde ?? 0);
+    if (garde) {
+      // Une seconde fois quand la page a fini de se dessiner.
+      requestAnimationFrame(() => {
+        if (ancreActuelle() === ancre) scrollTo(0, garde);
+      });
+    }
   }, [ecran]);
 
   const pret = cours.value !== null;

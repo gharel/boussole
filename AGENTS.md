@@ -6,7 +6,7 @@ Les demandes explicites de l’utilisateur priment sur ce document.
 
 ## État
 
-17 décembre 2026 : plan, specs et maquette validés ; 0.12.0 codée (specs 001 à 006, 008, 009, 010 à 017 ; 007 retirée), dépôt public `gharel/boussole`, publié sur gharel.github.io/boussole.
+17 décembre 2026 : plan, specs et maquette validés ; 0.12.0 codée (specs 001 à 006, 008, 009, 010 à 017 ; 007 retirée), dépôt public `gharel/boussole`, publié sur gharel.github.io/boussole. 20 décembre 2026 : 0.12.1, listes retrouvées à leur position au retour d’une fiche.
 
 ## Le produit
 

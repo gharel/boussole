@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.12.1 (20 décembre 2026)
+
+- Apprendre et Marchés : au retour d’une leçon ou d’une fiche (lien Retour, onglet ou bouton Précédent), la liste retrouve sa position d’avant, avec ses filtres ; chaque fiche s’ouvre en haut.
+
 ## 0.12.0 (17 décembre 2026)
 
 - La devise se change depuis l’en-tête de chaque écran : dollar, euro et XPF côte à côte, une liste sur un écran très étroit (spec 017).

@@ -417,3 +417,22 @@ test('leçon en pages : chaque page accessible et sans débordement', async ({ p
   }
   await expect(page.getByRole('heading', { name: 'À vous d’essayer' })).toBeVisible();
 });
+
+test('retour sur une liste : mêmes filtres et même position, quel que soit le lien', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await ouvrir(page, '#marches');
+  await page.getByRole('button', { name: 'Sur plusieurs années' }).click();
+  await page.evaluate(() => scrollTo(0, 900));
+  await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(900);
+  const retour = ['goBack', 'lien', 'onglet'] as const;
+  for (const sortie of retour) {
+    await page.locator('a[href^="#fiche/"]').nth(3).click();
+    await expect(page.locator('main h1')).toBeFocused();
+    expect(await page.evaluate(() => Math.round(scrollY)), `fiche (${sortie})`).toBe(0);
+    if (sortie === 'goBack') await page.goBack();
+    else if (sortie === 'lien') await page.locator('a.retour').first().click();
+    else await page.locator('nav.nav a[href="#marches"]').click();
+    await expect(page.getByRole('button', { name: 'Sur plusieurs années' })).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => page.evaluate(() => Math.round(scrollY)), sortie).toBe(900);
+  }
+});
